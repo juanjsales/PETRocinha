@@ -1,0 +1,14 @@
+{
+  "cachorro": [
+    "Vira-lata Caramelo 🐾", 
+    "Vira-lata / Sem raça definida", 
+    "Akita", "Beagle", "Border Collie", "Bulldog Francês", "Golden Retriever", 
+    "Labrador", "Pastor Alemão", "Pinscher", "Poodle", "Pug", "Rottweiler", 
+    "Shih Tzu", "Yorkshire Terrier"
+  ],
+  "gato": [
+    "Vira-lata / SRD 🐾", 
+    "Angorá Turco", "Bengal", "British Shorthair", "Maine Coon", 
+    "Persa", "Ragdoll", "Siamês", "Sphynx"
+  ]
+}
