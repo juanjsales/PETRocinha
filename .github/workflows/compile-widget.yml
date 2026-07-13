@@ -1,0 +1,32 @@
+name: Compile Circle.so Widget
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'widget/**' # Só roda se você alterar algo dentro da pasta widget
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Código
+      uses: actions/checkout@v3
+
+    - name: Configurar Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-node-version: 18
+
+    - name: Executar Script de Compilação
+      run: node build.js
+
+    - name: Commit e Push do arquivo unificado
+      run: |
+        git config --global user.name "GitHub Actions"
+        git config --global user.email "actions@github.com"
+        git add widget/dist-circle-snippet.html
+        git diff-index --quiet HEAD || git commit -m "🤖 Auto-compile: dist-circle-snippet.html [skip ci]"
+        git push
