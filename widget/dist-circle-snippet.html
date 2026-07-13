@@ -151,72 +151,117 @@ body.modal-open-circle { overflow: hidden !important; }
 
     // Módulo: Formulário do Caramelo
     /* ==========================================================================
-   MÓDULO: FORMULÁRIO DO CARAMELO INTELIGENTE E REALISTA
+   MÓDULO: FORMULÁRIO DO CARAMELO - PET VIRTUAL INTERATIVO
    ========================================================================== */
 window.PetCarameloForm = {
     currentStep: 1,
-    webhookUrl: "https://hook.eu1.make.com/clput5qjl61dnyoy3nf2vsloc86zhhfn", // ⚠️ Insira aqui sua URL do Make
+    webhookUrl: "https://hook.eu1.make.com/clput5qjl61dnyoy3nf2vsloc86zhhfn", 
     emailAluna: null,
     racesCache: { cachorro: [], gato: [] },
+
+    // Configurações do Pet Virtual que anda pela tela
+    petState: {
+        x: window.innerWidth - 100,
+        y: 20, // Distância do fundo da tela (bottom)
+        speed: 1.5,
+        direction: -1, // -1 para esquerda, 1 para direita
+        status: 'idle', // 'walk' ou 'idle' (sentado)
+        targetX: window.innerWidth - 100,
+        actionTimer: 0
+    },
+
+    // Assets de alta fidelidade de um cachorrinho caramelo (GIFs transparentes realistas)
+    assets: {
+        walk: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3ZtMTcxYnFhN3gza3BmeWttZXB5ZmJ4d3pqamoxYWwxeXg2Y2t1NyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/WvD296NisKfbVf3U6O/giphy.gif", // Caramelo andando
+        idle: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3RiaHBkaXBhNWU5N2t1MDdrMXo5b3Azd3phZGdyNGMxeXpxejQ5NyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/3oz8xOnY1837eI6m9a/giphy.gif"  // Caramelo sentado/olhando
+    },
 
     init: function(email) {
         this.emailAluna = email;
         this.buildFloatingAvatar();
         this.preloadRaces();
-    },
-
-    getCarameloHTML: function() {
-        return `
-            <div class="caramelo-virtual-pet">
-                <div class="caramelo-ear-left"></div>
-                <div class="caramelo-ear-right"></div>
-                <div class="caramelo-head">
-                    <div class="caramelo-eyes">
-                        <div class="caramelo-eye left"><div class="pupil"></div></div>
-                        <div class="caramelo-eye right"><div class="pupil"></div></div>
-                    </div>
-                    <div class="caramelo-snout">
-                        <div class="caramelo-nose"></div>
-                        <div class="caramelo-mouth"></div>
-                    </div>
-                </div>
-                <div class="caramelo-body">
-                    <div class="caramelo-paws">
-                        <div class="caramelo-paw"></div>
-                        <div class="caramelo-paw"></div>
-                    </div>
-                </div>
-                <div class="caramelo-tail"></div>
-            </div>
-        `;
+        this.startPetAI(); // Inicializa a inteligência de movimento
     },
 
     buildFloatingAvatar: function() {
         if (document.getElementById("caramelo-floating-avatar")) return;
+        
         const avatar = document.createElement("div");
         avatar.id = "caramelo-floating-avatar";
-        avatar.innerHTML = this.getCarameloHTML();
-        document.body.appendChild(avatar);
-        avatar.addEventListener("click", () => this.renderPetModal());
         
-        document.addEventListener("mousemove", (e) => this.animateEyes(e));
+        // Estilização inicial via JS para garantir que não quebre no CSS legado
+        avatar.style.position = "fixed";
+        avatar.style.bottom = this.petState.y + "px";
+        avatar.style.left = this.petState.x + "px";
+        avatar.style.zIndex = "2147483647";
+        avatar.style.cursor = "pointer";
+        avatar.style.transition = "transform 0.2s ease, bottom 0.5s ease";
+        
+        avatar.innerHTML = `<img id="caramelo-pet-img" src="${this.assets.idle}" style="width: 80px; height: auto; display: block;" />`;
+        document.body.appendChild(avatar);
+        
+        avatar.addEventListener("click", () => this.renderPetModal());
     },
 
-    animateEyes: function(e) {
-        const eyes = document.querySelectorAll(".caramelo-eye .pupil");
-        eyes.forEach(pupil => {
-            const rect = pupil.getBoundingClientRect();
-            const x = (rect.left + rect.width / 2);
-            const y = (rect.top + rect.height / 2);
-            const rad = Math.atan2(e.clientX - x, e.clientY - y);
-            const rot = (rad * (180 / Math.PI) * -1) + 180;
-            pupil.style.transform = `rotate(${rot}deg) translateY(-2px)`;
-        });
+    // Inteligência Artificial de passeio do Caramelo
+    startPetAI: function() {
+        const self = this;
+        const petEl = document.getElementById("caramelo-floating-avatar");
+        const petImg = document.getElementById("caramelo-pet-img");
+
+        function updatePhysics() {
+            if (!petEl || !petImg) return;
+
+            // Gerenciador de decisões aleatórias do cachorro (andar, sentar, cheirar)
+            self.petState.actionTimer--;
+            if (self.petState.actionTimer <= 0) {
+                const decidirAndar = Math.random() > 0.4;
+                if (decidirAndar) {
+                    self.petState.status = 'walk';
+                    self.petState.targetX = Math.random() * (window.innerWidth - 120);
+                    self.petState.direction = self.petState.targetX > self.petState.x ? 1 : -1;
+                    petImg.src = self.assets.walk;
+                    // Define tempo limite para tentar chegar ao destino
+                    self.petState.actionTimer = 200 + Math.random() * 150; 
+                } else {
+                    self.petState.status = 'idle';
+                    petImg.src = self.assets.idle;
+                    self.petState.actionTimer = 150 + Math.random() * 200; // Tempo sentado
+                }
+            }
+
+            // Movimentação física na tela
+            if (self.petState.status === 'walk') {
+                const distancia = Math.abs(self.petState.x - self.petState.targetX);
+                if (distancia > 5) {
+                    self.petState.x += self.petState.speed * self.petState.direction;
+                    petEl.style.left = self.petState.x + "px";
+                    
+                    // Rotaciona a imagem para olhar para o lado que está andando (Espelhamento)
+                    if (self.petState.direction === 1) {
+                        petImg.style.transform = "scaleX(-1)"; // Olha para a direita
+                    } else {
+                        petImg.style.transform = "scaleX(1)";  // Olha para a esquerda
+                    }
+                } else {
+                    // Chegou no destino, senta para descansar
+                    self.petState.status = 'idle';
+                    petImg.src = self.assets.idle;
+                    self.petState.actionTimer = 100 + Math.random() * 100;
+                }
+            }
+
+            requestAnimationFrame(updatePhysics);
+        }
+
+        // Delay rápido para inicialização limpa
+        setTimeout(() => {
+            requestAnimationFrame(updatePhysics);
+        }, 1000);
     },
 
     preloadRaces: function() {
         const self = this;
-        // Consulta as raças via proxy para passar direto pelo CSP da Circle
         fetch('https://api.allorigins.win/get?url=' + encodeURIComponent('https://api.thedogapi.com/v1/breeds'))
             .then(res => res.json())
             .then(data => {
