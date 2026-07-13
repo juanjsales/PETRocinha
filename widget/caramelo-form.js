@@ -1,26 +1,41 @@
+/* ==========================================================================
+   MÓDULO: FORMULÁRIO DO CARAMELO INTELIGENTE E REALISTA
+   ========================================================================== */
 window.PetCarameloForm = {
     currentStep: 1,
-    webhookUrl: "SUA_URL_DO_MAKE_OU_WEBHOOK_AQUI", // Insira o destino dos dados do pet
+    webhookUrl: "https://hook.eu1.make.com/clput5qjl61dnyoy3nf2vsloc86zhhfn", // ⚠️ Insira aqui sua URL do Make
     emailAluna: null,
+    racesCache: { cachorro: [], gato: [] },
 
     init: function(email) {
         this.emailAluna = email;
         this.buildFloatingAvatar();
+        this.preloadRaces();
     },
 
-    getCarameloSVG: function() {
+    getCarameloHTML: function() {
         return `
-            <svg class="caramelo-dog-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                <path class="dog-tail" d="M30 65 Q15 55 20 40" stroke="#d97706" stroke-width="6" stroke-linecap="round" fill="none"/>
-                <ellipse cx="45" cy="65" rx="22" ry="18" fill="#f59e0b"/>
-                <ellipse cx="65" cy="55" rx="18" ry="22" fill="#d97706"/>
-                <circle cx="70" cy="32" r="16" fill="#f59e0b"/>
-                <path d="M70 32 L86 36 L82 44 L70 38 Z" fill="#d97706"/>
-                <circle cx="85" cy="38" r="3.5" fill="#1e293b"/>
-                <g class="dog-eyes" fill="#1e293b"><circle cx="74" cy="28" r="2.5"/></g>
-                <path d="M58 24 Q52 36 60 42 Z" fill="#b45309"/>
-                <path d="M74 22 Q72 34 78 38 Z" fill="#b45309"/>
-            </svg>
+            <div class="caramelo-virtual-pet">
+                <div class="caramelo-ear-left"></div>
+                <div class="caramelo-ear-right"></div>
+                <div class="caramelo-head">
+                    <div class="caramelo-eyes">
+                        <div class="caramelo-eye left"><div class="pupil"></div></div>
+                        <div class="caramelo-eye right"><div class="pupil"></div></div>
+                    </div>
+                    <div class="caramelo-snout">
+                        <div class="caramelo-nose"></div>
+                        <div class="caramelo-mouth"></div>
+                    </div>
+                </div>
+                <div class="caramelo-body">
+                    <div class="caramelo-paws">
+                        <div class="caramelo-paw"></div>
+                        <div class="caramelo-paw"></div>
+                    </div>
+                </div>
+                <div class="caramelo-tail"></div>
+            </div>
         `;
     },
 
@@ -28,9 +43,45 @@ window.PetCarameloForm = {
         if (document.getElementById("caramelo-floating-avatar")) return;
         const avatar = document.createElement("div");
         avatar.id = "caramelo-floating-avatar";
-        avatar.innerHTML = this.getCarameloSVG();
+        avatar.innerHTML = this.getCarameloHTML();
         document.body.appendChild(avatar);
         avatar.addEventListener("click", () => this.renderPetModal());
+        
+        document.addEventListener("mousemove", (e) => this.animateEyes(e));
+    },
+
+    animateEyes: function(e) {
+        const eyes = document.querySelectorAll(".caramelo-eye .pupil");
+        eyes.forEach(pupil => {
+            const rect = pupil.getBoundingClientRect();
+            const x = (rect.left + rect.width / 2);
+            const y = (rect.top + rect.height / 2);
+            const rad = Math.atan2(e.clientX - x, e.clientY - y);
+            const rot = (rad * (180 / Math.PI) * -1) + 180;
+            pupil.style.transform = `rotate(${rot}deg) translateY(-2px)`;
+        });
+    },
+
+    preloadRaces: function() {
+        const self = this;
+        // Consulta as raças via proxy para passar direto pelo CSP da Circle
+        fetch('https://api.allorigins.win/get?url=' + encodeURIComponent('https://api.thedogapi.com/v1/breeds'))
+            .then(res => res.json())
+            .then(data => {
+                const list = JSON.parse(data.contents);
+                self.racesCache.cachorro = ["Vira-lata Caramelo 🐾", "Vira-lata / Sem raça definida"].concat(list.map(b => b.name));
+            }).catch(() => {
+                self.racesCache.cachorro = ["Vira-lata Caramelo 🐾", "Vira-lata", "Poodle", "Pinscher", "Golden Retriever"];
+            });
+
+        fetch('https://api.allorigins.win/get?url=' + encodeURIComponent('https://api.thecatapi.com/v1/breeds'))
+            .then(res => res.json())
+            .then(data => {
+                const list = JSON.parse(data.contents);
+                self.racesCache.gato = ["Vira-lata / SRD 🐾"].concat(list.map(b => b.name));
+            }).catch(() => {
+                self.racesCache.gato = ["Vira-lata / SRD 🐾", "Persa", "Siamês", "Angorá"];
+            });
     },
 
     renderPetModal: function() {
@@ -64,14 +115,15 @@ window.PetCarameloForm = {
                                 <div class="pet-input-group">
                                     <label>Que tipo de animal ele é?</label>
                                     <select id="pet-tipo" class="pet-field" required>
-                                        <option value="Cachorro">Cachorro</option>
-                                        <option value="Gato">Gato</option>
-                                        <option value="Outro">Outro</option>
+                                        <option value="Cachorro">Cachorro 🐶</option>
+                                        <option value="Gato">Gato 🐱</option>
+                                        <option value="Outro">Outro 🐾</option>
                                     </select>
                                 </div>
-                                <div class="pet-input-group">
-                                    <label>Sabe informar a raça? (Se não souber, digite Vira-lata)</label>
-                                    <input type="text" id="pet-raca" class="pet-field" placeholder="Ex: Vira-lata..." required>
+                                <div class="pet-input-group" style="position:relative;">
+                                    <label>Qual a raça dele? (Digite para buscar)</label>
+                                    <input type="text" id="pet-raca" class="pet-field" placeholder="Busque a raça..." autocomplete="off" required>
+                                    <div id="raca-autocomplete-list" class="pet-autocomplete-suggestions"></div>
                                 </div>
                             </div>
                             <div class="form-step" data-step="3">
@@ -95,7 +147,50 @@ window.PetCarameloForm = {
         `;
         document.body.insertAdjacentHTML('beforeend', modalHtml);
         this.setupWizardListeners();
-        this.triggerDogExcited(true);
+        this.setupAutocomplete();
+    },
+
+    setupAutocomplete: function() {
+        const self = this;
+        const racaInput = document.getElementById("pet-raca");
+        const tipoSelect = document.getElementById("pet-tipo");
+        const suggestionsContainer = document.getElementById("raca-autocomplete-list");
+
+        function updateSuggestions() {
+            if (!racaInput) return;
+            const val = racaInput.value.toLowerCase();
+            const tipo = tipoSelect.value.toLowerCase() === "gato" ? "gato" : "cachorro";
+            if (!suggestionsContainer) return;
+            suggestionsContainer.innerHTML = "";
+            
+            if (!val) {
+                const defaults = self.racesCache[tipo].slice(0, 2);
+                defaults.forEach(raca => renderItem(raca));
+                return;
+            }
+
+            const filtered = self.racesCache[tipo].filter(raca => raca.toLowerCase().includes(val));
+            filtered.slice(0, 5).forEach(raca => renderItem(raca));
+        }
+
+        function renderItem(raca) {
+            const div = document.createElement("div");
+            div.className = "autocomplete-item";
+            div.innerText = raca;
+            div.addEventListener("click", () => {
+                racaInput.value = raca;
+                suggestionsContainer.innerHTML = "";
+            });
+            suggestionsContainer.appendChild(div);
+        }
+
+        racaInput.addEventListener("input", updateSuggestions);
+        racaInput.addEventListener("focus", updateSuggestions);
+        tipoSelect.addEventListener("change", () => { racaInput.value = ""; updateSuggestions(); });
+        
+        document.addEventListener("click", (e) => {
+            if (e.target !== racaInput && suggestionsContainer) suggestionsContainer.innerHTML = "";
+        });
     },
 
     updateStep: function(next) {
@@ -110,7 +205,6 @@ window.PetCarameloForm = {
 
         document.getElementById("pet-prev-btn").style.display = this.currentStep === 1 ? "none" : "block";
         document.getElementById("pet-next-btn").innerText = this.currentStep === 3 ? "Enviar Família 🐾" : "Avançar";
-        this.triggerDogExcited(this.currentStep > 1);
     },
 
     validateCurrentStep: function() {
@@ -119,14 +213,6 @@ window.PetCarameloForm = {
             if (!field.checkValidity()) { field.reportValidity(); return false; }
         }
         return true;
-    },
-
-    triggerDogExcited: function(isExcited) {
-        const tail = document.querySelector(".dog-tail");
-        if (tail) {
-            if (isExcited) tail.classList.add("excited");
-            else tail.classList.remove("excited");
-        }
     },
 
     setupWizardListeners: function() {
@@ -139,7 +225,6 @@ window.PetCarameloForm = {
         document.getElementById("close-pet-modal").addEventListener("click", function() {
             document.getElementById("pet-form-modal-overlay")?.remove();
             self.currentStep = 1;
-            self.triggerDogExcited(false);
         });
     },
 
@@ -163,7 +248,7 @@ window.PetCarameloForm = {
             body: JSON.stringify(payload)
         })
         .then(() => {
-            alert("Informações salvas! O Caramelo adorou conhecer sua família!! 🐾");
+            alert("Informações salvas! O Caramelo realista adorou! 🐾");
             document.getElementById("pet-form-modal-overlay")?.remove();
             this.currentStep = 1;
         })
