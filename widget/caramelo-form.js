@@ -163,7 +163,7 @@ window.PetCarameloForm = {
             body: JSON.stringify(payload)
         })
         .then(() => {
-            alert("Informações salvas! O Caramelo adorou conhecer sua família! 🐾");
+            alert("Informações salvas! O Caramelo adorou conhecer sua família!! 🐾");
             document.getElementById("pet-form-modal-overlay")?.remove();
             this.currentStep = 1;
         })
