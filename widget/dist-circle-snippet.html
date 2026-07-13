@@ -1,0 +1,484 @@
+<!-- Bloco Unificado Compilado - Ecossistema Profissão Pet -->
+<style>
+/* ==========================================================================
+   ANIMATIONS
+   ========================================================================== */
+@keyframes pet-tada {
+  from { transform: scale3d(1, 1, 1); }
+  10%, 20% { transform: scale3d(0.9, 0.9, 0.9) rotate3d(0, 0, 1, -3deg); }
+  30%, 50%, 70%, 90% { transform: scale3d(1.1, 1.1, 1.1) rotate3d(0, 0, 1, 3deg); }
+  40%, 60%, 80% { transform: scale3d(1.1, 1.1, 1.1) rotate3d(0, 0, 1, -3deg); }
+  to { transform: scale3d(1, 1, 1); }
+}
+@keyframes pet-widget-enter {
+  0% { transform: scale(0) translateY(30px); opacity: 0; }
+  60% { transform: scale(1.15) translateY(-10px); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+@keyframes circleModalPop { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes alertPulse { 0%, 100% { background: #ef4444; } 50% { background: #b91c1c; } }
+@keyframes wag-tail { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(15deg); } }
+@keyframes dog-blink { 0%, 90%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes modal-fade-in { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+body.modal-open-circle { overflow: hidden !important; }
+
+/* ==========================================================================
+   WIDGET FLUTUANTE DE SALDO (PADRÃO)
+   ========================================================================== */
+#pet-floating-widget {
+    position: fixed !important;
+    z-index: 2147483647 !important;
+    touch-action: none;
+    user-select: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+.pet-widget-container {
+    display: flex !important;
+    align-items: center !important;
+    background: rgba(255, 255, 255, 0.95) !important;
+    backdrop-filter: blur(10px);
+    border-radius: 50px !important;
+    padding: 6px !important;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2) !important;
+    border: 2px solid #1a1850 !important;
+    transition: transform 0.2s ease;
+}
+.pet-drag-handle {
+    cursor: grab !important;
+    padding: 0 8px 0 10px !important;
+    color: #94a3b8 !important;
+    font-size: 16px !important;
+    display: flex;
+    align-items: center;
+    border-right: 1px solid #e2e8f0;
+    margin-right: 4px;
+}
+.pet-drag-handle:active { cursor: grabbing !important; }
+.pet-widget-main-content {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    cursor: pointer !important;
+    padding-right: 10px;
+}
+.pet-widget-badge { width: 44px !important; height: 44px !important; border-radius: 50% !important; pointer-events: none; }
+.pet-widget-info { display: flex !important; flex-direction: column !important; }
+.pet-widget-label { font-size: 9px !important; color: #94a3b8 !important; text-transform: uppercase !important; font-weight: 800 !important; line-height: 1 !important; }
+.pet-widget-value { font-size: 18px !important; color: #1a1850 !important; font-weight: 800 !important; line-height: 1.2 !important; }
+.pet-btn-minimize {
+    width: 24px !important; height: 24px !important; background: #f1f5f9 !important; border: none !important; border-radius: 50% !important;
+    color: #64748b !important; font-size: 12px !important; cursor: pointer !important; display: flex !important; align-items: center !important; justify-content: center !important; margin-right: 6px !important; transition: background 0.2s;
+}
+.pet-btn-minimize:hover { background: #e2e8f0 !important; }
+.pet-minimized-icon {
+    width: 50px !important; height: 50px !important; background: #1a1850 !important; border-radius: 50% !important; display: flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important; box-shadow: 0 4px 15px rgba(26, 24, 80, 0.4) !important; color: white !important; font-size: 22px !important; transition: transform 0.3s;
+}
+.pet-minimized-icon:hover { transform: scale(1.1); }
+.pet-celebrate { animation: pet-tada 1s ease-in-out; }
+.pet-widget-first-show { animation: pet-widget-enter 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+/* ==========================================================================
+   AVATAR FLUTUANTE DO CARAMELO & NOVO MODAL
+   ========================================================================== */
+#caramelo-floating-avatar {
+    position: fixed !important;
+    bottom: 25px !important;
+    right: 25px !important;
+    z-index: 2147483647 !important;
+    cursor: pointer;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+#caramelo-floating-avatar:hover { transform: scale(1.05); }
+.caramelo-dog-svg { width: 80px; height: 80px; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.15)); }
+.dog-tail { animation: wag-tail 0.6s ease-in-out infinite; transform-origin: 25px 65px; }
+.dog-eyes { animation: dog-blink 4s infinite; transform-origin: center; }
+.dog-tail.excited { animation: wag-tail 0.2s ease-in-out infinite; }
+
+#pet-form-modal-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(26, 24, 80, 0.5); backdrop-filter: blur(6px);
+    z-index: 2147483646 !important; display: flex; align-items: center; justify-content: center;
+    font-family: sans-serif;
+}
+.pet-form-card {
+    background: #ffffff; width: 92%; max-width: 460px; border-radius: 24px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2); overflow: hidden;
+    animation: modal-fade-in 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    border: 1px solid #e2e8f0;
+}
+.pet-form-header { background: #1a1850; color: white; padding: 24px; text-align: center; position: relative; }
+.pet-form-header h3 { margin: 0; font-size: 20px; font-weight: 700; }
+.pet-form-header p { margin: 4px 0 0; font-size: 13px; opacity: 0.8; }
+.close-form-btn { position: absolute; top: 20px; right: 20px; background: none; border: none; color: white; font-size: 18px; cursor: pointer; }
+.pet-form-body { padding: 28px; }
+.form-step { display: none; }
+.form-step.active { display: block; }
+.pet-input-group { margin-bottom: 20px; text-align: left; }
+.pet-input-group label { display: block; font-size: 13px; font-weight: 600; color: #4a5568; margin-bottom: 6px; }
+.pet-field {
+    width: 100%; padding: 14px; border: 2px solid #e2e8f0; border-radius: 12px;
+    font-size: 15px; transition: border-color 0.2s; box-sizing: border-box; color: #1a1850;
+}
+.pet-field:focus { border-color: #1a1850; outline: none; }
+.pet-form-footer { display: flex; justify-content: space-between; margin-top: 24px; gap: 12px; }
+.btn-pet { padding: 14px 24px; border-radius: 12px; font-weight: 700; font-size: 15px; cursor: pointer; transition: all 0.2s; border: none; flex: 1; }
+.btn-pet-next { background: #1a1850; color: white; }
+.btn-pet-next:hover { background: #2a2770; }
+.btn-pet-prev { background: #f1f5f9; color: #64748b; }
+.btn-pet-prev:hover { background: #e2e8f0; }
+.pet-progress-dots { display: flex; justify-content: center; gap: 8px; margin-bottom: 20px; }
+.pet-dot { width: 8px; height: 8px; background: #e2e8f0; border-radius: 50%; transition: background 0.3s; }
+.pet-dot.active { background: #1a1850; width: 20px; border-radius: 4px; }
+
+</style>
+
+<script>
+(function() {
+    if (document.getElementById("pet-architecture-loaded")) return;
+
+    var marker = document.createElement('div');
+    marker.id = "pet-architecture-loaded";
+    document.head.appendChild(marker);
+
+    // Módulo: Formulário do Caramelo
+    window.PetCarameloForm = {
+    currentStep: 1,
+    webhookUrl: "SUA_URL_DO_MAKE_OU_WEBHOOK_AQUI", // Insira o destino dos dados do pet
+    emailAluna: null,
+
+    init: function(email) {
+        this.emailAluna = email;
+        this.buildFloatingAvatar();
+    },
+
+    getCarameloSVG: function() {
+        return `
+            <svg class="caramelo-dog-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <path class="dog-tail" d="M30 65 Q15 55 20 40" stroke="#d97706" stroke-width="6" stroke-linecap="round" fill="none"/>
+                <ellipse cx="45" cy="65" rx="22" ry="18" fill="#f59e0b"/>
+                <ellipse cx="65" cy="55" rx="18" ry="22" fill="#d97706"/>
+                <circle cx="70" cy="32" r="16" fill="#f59e0b"/>
+                <path d="M70 32 L86 36 L82 44 L70 38 Z" fill="#d97706"/>
+                <circle cx="85" cy="38" r="3.5" fill="#1e293b"/>
+                <g class="dog-eyes" fill="#1e293b"><circle cx="74" cy="28" r="2.5"/></g>
+                <path d="M58 24 Q52 36 60 42 Z" fill="#b45309"/>
+                <path d="M74 22 Q72 34 78 38 Z" fill="#b45309"/>
+            </svg>
+        `;
+    },
+
+    buildFloatingAvatar: function() {
+        if (document.getElementById("caramelo-floating-avatar")) return;
+        const avatar = document.createElement("div");
+        avatar.id = "caramelo-floating-avatar";
+        avatar.innerHTML = this.getCarameloSVG();
+        document.body.appendChild(avatar);
+        avatar.addEventListener("click", () => this.renderPetModal());
+    },
+
+    renderPetModal: function() {
+        if (document.getElementById("pet-form-modal-overlay")) return;
+        const modalHtml = `
+            <div id="pet-form-modal-overlay">
+                <div class="pet-form-card">
+                    <div class="pet-form-header">
+                        <h3>Contar sobre meus Pets 🐾</h3>
+                        <p>Me ajuda a conhecer a sua família de patinhas</p>
+                        <button class="close-form-btn" id="close-pet-modal">✕</button>
+                    </div>
+                    <div class="pet-form-body">
+                        <div class="pet-progress-dots">
+                            <div class="pet-dot active" data-step="1"></div>
+                            <div class="pet-dot" data-step="2"></div>
+                            <div class="pet-dot" data-step="3"></div>
+                        </div>
+                        <form id="pet-wizard-form">
+                            <div class="form-step active" data-step="1">
+                                <div class="pet-input-group">
+                                    <label>Quantos pets você tem em casa atualmente?</label>
+                                    <input type="number" id="pet-qtd" class="pet-field" min="1" placeholder="Ex: 2" required>
+                                </div>
+                                <div class="pet-input-group">
+                                    <label>Qual é o nome do seu principal companheiro?</label>
+                                    <input type="text" id="pet-nome" class="pet-field" placeholder="Ex: Mel, Bob..." required>
+                                </div>
+                            </div>
+                            <div class="form-step" data-step="2">
+                                <div class="pet-input-group">
+                                    <label>Que tipo de animal ele é?</label>
+                                    <select id="pet-tipo" class="pet-field" required>
+                                        <option value="Cachorro">Cachorro</option>
+                                        <option value="Gato">Gato</option>
+                                        <option value="Outro">Outro</option>
+                                    </select>
+                                </div>
+                                <div class="pet-input-group">
+                                    <label>Sabe informar a raça? (Se não souber, digite Vira-lata)</label>
+                                    <input type="text" id="pet-raca" class="pet-field" placeholder="Ex: Vira-lata..." required>
+                                </div>
+                            </div>
+                            <div class="form-step" data-step="3">
+                                <div class="pet-input-group">
+                                    <label>Quanto você gasta por mês com esse pet?</label>
+                                    <input type="number" id="pet-gasto-unitario" class="pet-field" placeholder="Valor em R$" required>
+                                </div>
+                                <div class="pet-input-group">
+                                    <label>E qual o gasto total somando todos os animais?</label>
+                                    <input type="number" id="pet-gasto-total" class="pet-field" placeholder="Valor total em R$" required>
+                                </div>
+                            </div>
+                            <div class="pet-form-footer">
+                                <button type="button" class="btn-pet btn-pet-prev" id="pet-prev-btn" style="display:none;">Voltar</button>
+                                <button type="button" class="btn-pet btn-pet-next" id="pet-next-btn">Avançar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+        this.setupWizardListeners();
+        this.triggerDogExcited(true);
+    },
+
+    updateStep: function(next) {
+        if (next && !this.validateCurrentStep()) return;
+        document.querySelector(`.form-step[data-step="${this.currentStep}"]`).classList.remove("active");
+        document.querySelector(`.pet-dot[data-step="${this.currentStep}"]`).classList.remove("active");
+
+        this.currentStep = next ? this.currentStep + 1 : this.currentStep - 1;
+
+        document.querySelector(`.form-step[data-step="${this.currentStep}"]`).classList.add("active");
+        document.querySelector(`.pet-dot[data-step="${this.currentStep}"]`).classList.add("active");
+
+        document.getElementById("pet-prev-btn").style.display = this.currentStep === 1 ? "none" : "block";
+        document.getElementById("pet-next-btn").innerText = this.currentStep === 3 ? "Enviar Família 🐾" : "Avançar";
+        this.triggerDogExcited(this.currentStep > 1);
+    },
+
+    validateCurrentStep: function() {
+        const activeFields = document.querySelectorAll(`.form-step[data-step="${this.currentStep}"] .pet-field`);
+        for (let field of activeFields) {
+            if (!field.checkValidity()) { field.reportValidity(); return false; }
+        }
+        return true;
+    },
+
+    triggerDogExcited: function(isExcited) {
+        const tail = document.querySelector(".dog-tail");
+        if (tail) {
+            if (isExcited) tail.classList.add("excited");
+            else tail.classList.remove("excited");
+        }
+    },
+
+    setupWizardListeners: function() {
+        const self = this;
+        document.getElementById("pet-next-btn").addEventListener("click", function() {
+            if (self.currentStep < 3) { self.updateStep(true); } 
+            else { if (self.validateCurrentStep()) self.enviarDados(); }
+        });
+        document.getElementById("pet-prev-btn").addEventListener("click", () => self.updateStep(false));
+        document.getElementById("close-pet-modal").addEventListener("click", function() {
+            document.getElementById("pet-form-modal-overlay")?.remove();
+            self.currentStep = 1;
+            self.triggerDogExcited(false);
+        });
+    },
+
+    enviarDados: function() {
+        const nextBtn = document.getElementById("pet-next-btn");
+        nextBtn.innerText = "Enviando..."; nextBtn.disabled = true;
+
+        const payload = {
+            email: this.emailAluna,
+            quantidade_pets: document.getElementById("pet-qtd").value,
+            nome_principal: document.getElementById("pet-nome").value,
+            tipo_pet: document.getElementById("pet-tipo").value,
+            raca_pet: document.getElementById("pet-raca").value,
+            gasto_por_pet: document.getElementById("pet-gasto-unitario").value,
+            gasto_total: document.getElementById("pet-gasto-total").value,
+            data_envio: new Date().toISOString()
+        };
+
+        fetch(this.webhookUrl, {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        })
+        .then(() => {
+            alert("Informações salvas! O Caramelo adorou conhecer sua família!! 🐾");
+            document.getElementById("pet-form-modal-overlay")?.remove();
+            this.currentStep = 1;
+        })
+        .catch(() => {
+            alert("Erro ao salvar. Tente de novo!");
+            nextBtn.innerText = "Enviar Família 🐾"; nextBtn.disabled = false;
+        });
+    }
+};
+
+
+    // Módulo: Motor Principal e Validações
+    (function() {
+    // URL Apps Script do saldo/cadastro antigo
+    var urlApp = "https://script.google.com/macros/s/AKfycbyCtBQ_wVDEpyKybzHgo9eFswc6tczQuFs53VLzg3t9HuoFbLOVVY_zrVScPxIwG2b0/exec";
+
+    if (window.location.href.indexOf('/socio') !== -1) return;
+
+    var memoryStorage = {};
+    function safeStorage(action, key, value) {
+        try {
+            if (action === 'get') return localStorage.getItem(key) || memoryStorage[key];
+            if (action === 'set') { localStorage.setItem(key, value); memoryStorage[key] = value; }
+            if (action === 'remove') { localStorage.removeItem(key); delete memoryStorage[key]; }
+        } catch (e) {
+            if (action === 'get') return memoryStorage[key];
+            if (action === 'set') memoryStorage[key] = value;
+        }
+    }
+
+    var emailAluna = null;
+    try {
+        var punditContext = localStorage.getItem('V1-PunditUserContext');
+        if (punditContext) {
+            var parsedContext = JSON.parse(punditContext);
+            if (parsedContext?.current_user?.email) emailAluna = parsedContext.current_user.email.toLowerCase().trim();
+        }
+        if (!emailAluna && window.Circle?.currentUser?.email) emailAluna = window.Circle.currentUser.email.toLowerCase().trim();
+    } catch (e) {}
+
+    if (!emailAluna) return;
+
+    function setupDraggable(elmnt) {
+        var pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+        const savedX = safeStorage('get', 'petX'), savedY = safeStorage('get', 'petY');
+        if (savedX && savedY) { elmnt.style.left = savedX; elmnt.style.top = savedY; } 
+        else { elmnt.style.bottom = "25px"; elmnt.style.right = "25px"; }
+        const handle = elmnt.querySelector('.pet-drag-handle') || elmnt;
+        handle.onmousedown = dragMouseDown; handle.ontouchstart = dragMouseDown;
+
+        function dragMouseDown(e) {
+            pos3 = e.clientX || (e.touches ? e.touches[0].clientX : 0);
+            pos4 = e.clientY || (e.touches ? e.touches[0].clientY : 0);
+            document.onmouseup = closeDragElement; document.onmousemove = elementDrag;
+            document.ontouchend = closeDragElement; document.ontouchmove = elementDrag;
+        }
+        function elementDrag(e) {
+            let cx = e.clientX || (e.touches ? e.touches[0].clientX : 0);
+            let cy = e.clientY || (e.touches ? e.touches[0].clientY : 0);
+            pos1 = pos3 - cx; pos2 = pos4 - cy; pos3 = cx; pos4 = cy;
+            let newTop = elmnt.offsetTop - pos2; let newLeft = elmnt.offsetLeft - pos1;
+            elmnt.style.top = newTop + "px"; elmnt.style.left = newLeft + "px";
+        }
+        function closeDragElement() {
+            document.onmouseup = null; document.onmousemove = null;
+            safeStorage('set', 'petX', elmnt.style.left); safeStorage('set', 'petY', elmnt.style.top);
+        }
+    }
+
+    function renderizarWidget(data) {
+        let widget = document.getElementById('pet-floating-widget');
+        const isMinimized = safeStorage('get', 'petMinimized') === 'true';
+        const hasSocioeconomico = safeStorage('get', 'userSocioeconomico') === 'true';
+        const hasBadge = safeStorage('get', 'userBadge');
+
+        if (!hasSocioeconomico || !hasBadge || hasBadge === "0") {
+            if (widget) widget.style.display = 'none';
+            return; 
+        }
+
+        if (!widget) {
+            widget = document.createElement('div');
+            widget.id = 'pet-floating-widget';
+            widget.classList.add('pet-widget-first-show');
+            document.body.appendChild(widget);
+            setupDraggable(widget);
+        }
+        widget.style.display = 'flex';
+
+        if (isMinimized) {
+            widget.innerHTML = `<div class="pet-minimized-icon" id="pet-btn-maximize">🐾</div>`;
+        } else {
+            const getBadgeImg = (b) => {
+                if (!b) return "";
+                const s = String(b).toLowerCase();
+                if (s.includes("mulher")) return "https://raw.githubusercontent.com/juanjsales/PETRocinha/main/Mulher.webp";
+                if (s.includes("fera")) return "https://raw.githubusercontent.com/juanjsales/PETRocinha/main/Fera.webp";
+                return "";
+            };
+            const badgeImgUrl = getBadgeImg(safeStorage('get', 'userBadge'));
+            const badgeHtml = badgeImgUrl ? `<img src="${badgeImgUrl}" class="pet-widget-badge">` : `<div class="pet-widget-badge">🐾</div>`;
+
+            widget.innerHTML = `
+                <div class="pet-widget-container">
+                    <div class="pet-drag-handle">⠿</div>
+                    <div class="pet-widget-main-content" id="pet-main-content">
+                        ${badgeHtml}
+                        <div class="pet-widget-info">
+                            <span class="pet-widget-label">Saldo</span>
+                            <span class="pet-widget-value" id="pet-val">${data.arrasas} Arrasas</span>
+                        </div>
+                    </div>
+                    <button class="pet-btn-minimize" id="pet-btn-minimize">✕</button>
+                </div>
+            `;
+        }
+
+        document.getElementById('pet-btn-minimize')?.addEventListener('click', function() {
+            safeStorage('set', 'petMinimized', 'true'); renderizarWidget(data);
+        });
+        document.getElementById('pet-btn-maximize')?.addEventListener('click', function() {
+            safeStorage('set', 'petMinimized', 'false'); renderizarWidget(data);
+        });
+    }
+
+    function renderizarPopupEstrutural() {
+        if (document.getElementById("circle-popup-socoeco") || sessionStorage.getItem('pet_popup_ignorado_sessao') === 'true') return;
+        var modalHtml = `
+            <div id="circle-popup-socoeco" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); z-index: 2147483647 !important; display: flex; align-items: center; justify-content: center;">
+                <div style="background: white; width: 92%; max-width: 480px; border-radius: 20px; text-align: center; padding: 32px; position: relative;">
+                    <h3 style="color: #1a1850;">🚀 Ative suas Medalhas e Auxílio!</h3>
+                    <p>Falta preencher seu formulário socioeconômico institucional.</p>
+                    <a href="/socio" style="display: block; background: #1a1850; color: white; padding: 16px; border-radius: 12px; font-weight: bold; text-decoration: none;">Preencher Agora 🐾</a>
+                    <button id="close-circle-popup-btn" style="margin-top: 15px; background: none; border: none; text-decoration: underline; cursor: pointer; color: #94a3b8;">Ignorar temporariamente</button>
+                </div>
+            </div>`;
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+        document.getElementById("close-circle-popup-btn").addEventListener("click", function() {
+            document.getElementById("circle-popup-socoeco")?.remove();
+            sessionStorage.setItem('pet_popup_ignorado_sessao', 'true');
+        });
+    }
+
+    function dispararChecagemSocioeconomica() {
+        var ts = new Date().getTime();
+        window.respostaCallbackPopupGlobal = function(data) {
+            if (data && data.encontrado) {
+                safeStorage('set', 'userSaldo', parseInt(data.arrasas || 0));
+                safeStorage('set', 'userBadge', data.badge || "");
+                var isSocioValido = data.socioeconomico === true || data.socioeconomico === 'true' || data.socioeconomico === 'Sim';
+                safeStorage('set', 'userSocioeconomico', isSocioValido ? 'true' : 'false');
+
+                if (!isSocioValido) { renderizarPopupEstrutural(); } 
+                else {
+                    renderizarWidget({ encontrado: true, arrasas: parseInt(data.arrasas || 0) });
+                    // Se estiver tudo OK, ativa a feature do Vira-lata Caramelo!
+                    if (window.PetCarameloForm) window.PetCarameloForm.init(emailAluna);
+                }
+            }
+        };
+        var scriptJsonp = document.createElement('script');
+        scriptJsonp.src = urlApp + "?email=" + encodeURIComponent(emailAluna) + "&action=widget&callback=respostaCallbackPopupGlobal&t=" + ts;
+        document.body.appendChild(scriptJsonp);
+    }
+
+    dispararChecagemSocioeconomica();
+    setInterval(dispararChecagemSocioeconomica, 15000);
+})();
+
+})();
+</script>
