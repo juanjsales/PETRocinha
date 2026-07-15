@@ -22,15 +22,6 @@
               light: '#FFAEC9',   // Rosa claro do gradiente
               dark: '#A6265A'
             }
-          },
-          animation: {
-            'logo-bounce': 'logoPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-          },
-          keyframes: {
-            logoPulse: {
-              '0%, 100%': { transform: 'scale(1)', opacity: '1' },
-              '50%': { transform: 'scale(1.08)', opacity: '0.85' },
-            }
           }
         }
       }
@@ -38,22 +29,22 @@
   </script>
   <style>
     /* Importando a família de fontes Baloo 2 oficial */
-    @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght=400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap');
     
     body, button, h1, h2, h3, p, span { 
       font-family: 'Baloo 2', cursive, sans-serif; 
     }
 
-    /* Transição limpa e suave para os cards */
+    /* Transição limpa e sofisticada para os cards da vitrine */
     .store-card {
       background: #FFFFFF;
       border: 2px solid #E2E8F0;
-      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      transition: all 0.35s cubic-bezier(0.25, 1, 0.5, 1);
     }
     .store-card:hover {
-      transform: translateY(-4px);
+      transform: translateY(-6px);
       border-color: #E0528B;
-      box-shadow: 0 12px 20px -10px rgba(10, 4, 92, 0.1);
+      box-shadow: 0 20px 30px -15px rgba(10, 4, 92, 0.08);
     }
 
     /* Botão com o gradiente exato da logo */
@@ -62,58 +53,87 @@
     }
     .brand-gradient-hover:hover {
       background: linear-gradient(135deg, #E0528B 0%, #A6265A 100%);
-      transform: scale(1.01);
+      transform: scale(1.02);
     }
 
-    /* Barra de progresso infinita */
-    .loading-bar {
-      width: 140px;
+    /* --- ART CSS: PORTAL DE ENTRADA --- */
+    #entrance-portal {
+      position: fixed;
+      inset: 0;
+      background: #0A045C;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.8s cubic-bezier(0.77, 0, 0.175, 1);
+    }
+
+    /* Efeito de abertura de portal tridimensional */
+    .portal-open {
+      opacity: 0;
+      transform: scale(1.25);
+      pointer-events: none;
+    }
+
+    /* Logo pulsante com reflexo neon orgânico por trás */
+    .pulsing-logo {
+      animation: logoFloat 2.5s ease-in-out infinite alternate;
+      filter: drop-shadow(0 0 25px rgba(224, 82, 139, 0.4));
+    }
+
+    @keyframes logoFloat {
+      0% {
+        transform: translateY(0px) scale(1);
+        filter: drop-shadow(0 0 15px rgba(224, 82, 139, 0.3));
+      }
+      100% {
+        transform: translateY(-12px) scale(1.04);
+        filter: drop-shadow(0 0 35px rgba(224, 82, 139, 0.65));
+      }
+    }
+
+    /* Barra de progresso moderna e minimalista */
+    .loading-bar-container {
+      width: 160px;
       height: 4px;
-      background-color: rgba(255, 255, 255, 0.2);
-      border-radius: 2px;
+      background-color: rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
       overflow: hidden;
       position: relative;
     }
-    .loading-bar::after {
-      content: '';
+    .loading-bar-progress {
       position: absolute;
       left: 0;
       top: 0;
       height: 100%;
-      width: 50%;
+      width: 40%;
       background: linear-gradient(90deg, #FFAEC9, #E0528B);
-      border-radius: 2px;
-      animation: loadingSlide 1.5s infinite linear;
+      border-radius: 99px;
+      animation: progressRun 1.4s infinite ease-in-out;
     }
-    @keyframes loadingSlide {
-      0% { left: -50%; }
-      100% { left: 100%; }
+    @keyframes progressRun {
+      0% { left: -40%; width: 30%; }
+      50% { width: 50%; }
+      100% { left: 100%; width: 30%; }
     }
   </style>
 </head>
 <body class="antialiased bg-[#F5F6FC] text-slate-800 min-h-screen relative overflow-x-hidden">
 
-  <!-- 🚪 TELA DE CARREGAMENTO DINÂMICA (Portas do Pet Shop com Logo Animada e Indicadores de Progresso) -->
-  <div id="petshop-doors" class="fixed inset-0 z-50 flex overflow-hidden">
-    <!-- Porta Esquerda -->
-    <div id="door-left" class="w-1/2 h-full bg-marinho flex flex-col justify-center items-end pr-4 md:pr-8 transition-transform duration-1000 ease-in-out border-r border-rose-light/10 shadow-2xl">
-      <div class="translate-x-12 md:translate-x-18 flex flex-col items-center">
-        <!-- Logo animada pulsante -->
-        <img src="https://raw.githubusercontent.com/juanjsales/PET-Rocinha-assets/main/pet%20(2).png" alt="Profissão Pet" class="w-24 md:w-36 h-auto animate-logo-bounce mb-4">
-        <!-- Barra de carregamento estilosa -->
-        <div class="loading-bar"></div>
-        <!-- Texto de feedback para o usuário -->
-        <span id="loading-status" class="text-xs text-rose-light tracking-wider uppercase font-bold mt-3 animate-pulse">Buscando dados...</span>
+  <!-- 🌌 PORTAL DE ENTRADA CENTRALIZADO E ARTÍSTICO -->
+  <div id="entrance-portal">
+    <div class="flex flex-col items-center justify-center text-center px-4">
+      <!-- Logo perfeitamente centralizada e com efeito de flutuação e brilho -->
+      <img src="https://raw.githubusercontent.com/juanjsales/PET-Rocinha-assets/main/pet%20(2).png" alt="Profissão Pet Store Logo" class="w-32 md:w-44 h-auto pulsing-logo mb-6">
+      
+      <!-- Indicador de progresso minimalista -->
+      <div class="loading-bar-container mb-4">
+        <div class="loading-bar-progress"></div>
       </div>
-    </div>
-    <!-- Porta Direita -->
-    <div id="door-right" class="w-1/2 h-full bg-marinho flex flex-col justify-center items-start pl-4 md:pl-8 transition-transform duration-1000 ease-in-out border-l border-rose-light/10 shadow-2xl">
-      <!-- Mantém o alinhamento central ocultando o elemento duplicado para composição do corte -->
-      <div class="-translate-x-12 md:-translate-x-18 flex flex-col items-center opacity-0 pointer-events-none">
-        <img src="https://raw.githubusercontent.com/juanjsales/PET-Rocinha-assets/main/pet%20(2).png" alt="Profissão Pet" class="w-24 md:w-36 h-auto mb-4">
-        <div class="loading-bar"></div>
-        <span class="text-xs mt-3">Carregando...</span>
-      </div>
+      
+      <!-- Texto de status dinâmico em tom rosa pastel da logo -->
+      <span id="loading-status" class="text-xs text-rose-light tracking-widest uppercase font-black animate-pulse">Buscando dados da vitrine...</span>
     </div>
   </div>
 
@@ -210,11 +230,11 @@
 
       if (emailParam) {
         emailAlunaLogada = emailParam.trim().toLowerCase();
-        atualizarStatus("Conectando à base...");
+        atualizarStatus("Conectando ao banco...");
         carregarDadosLoja();
       } else {
-        document.getElementById('petshop-doors').innerHTML = `
-          <div class="bg-marinho w-full h-full flex flex-col items-center justify-center p-4 text-center">
+        document.getElementById('entrance-portal').innerHTML = `
+          <div class="text-center px-4">
             <h2 class="text-2xl font-bold text-rose-light">Acesso restrito ao Profissão Pet Store.</h2>
             <p class="text-sm text-white/60 mt-1">E-mail de identificação ausente na URL.</p>
           </div>
@@ -236,8 +256,8 @@
             await buscarCatalogoMake();
           } else {
             showToast("Aluna não localizada na base.", "❌");
-            document.getElementById('petshop-doors').innerHTML = `
-              <div class="bg-marinho w-full h-full flex flex-col items-center justify-center p-4 text-center">
+            document.getElementById('entrance-portal').innerHTML = `
+              <div class="text-center px-4">
                 <h2 class="text-2xl font-bold text-white">Aluna não cadastrada</h2>
                 <p class="text-sm text-rose-light mt-1">Não localizamos o e-mail na base do Profissão Pet.</p>
               </div>
@@ -263,16 +283,15 @@
           
           atualizarStatus("Prontinho!");
 
-          // 🚪 Animação de Abertura das Portas do Pet Shop
+          // 🚪 Transição do Portal de Entrada (Fade & Zoom out Tridimensional)
           setTimeout(() => {
-            document.getElementById('door-left').style.transform = 'translateX(-100%)';
-            document.getElementById('door-right').style.transform = 'translateX(100%)';
+            document.getElementById('entrance-portal').classList.add('portal-open');
             document.getElementById('main-content-layout').classList.remove('hidden');
             
             setTimeout(() => {
-              document.getElementById('petshop-doors').classList.add('hidden');
-            }, 1000);
-          }, 400);
+              document.getElementById('entrance-portal').classList.add('hidden');
+            }, 800);
+          }, 300);
         }
       } catch (err) {
         showToast("Erro ao carregar prêmios do catálogo.", "⚠️");
