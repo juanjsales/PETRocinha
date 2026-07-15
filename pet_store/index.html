@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Loja de Recompensas - Profissão Pet</title>
+  <title>Profissão Pet Store</title>
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -12,13 +12,13 @@
         extend: {
           colors: {
             marinho: {
-              DEFAULT: '#0A045C', // Azul profundo da logo
+              DEFAULT: '#0A045C', // Azul profundo oficial da logo
               light: '#171175',
               dark: '#050236',
               card: '#FFFFFF'
             },
             rose: {
-              DEFAULT: '#E0528B', // Rosa intermediário/vibrante
+              DEFAULT: '#E0528B', // Rosa vibrante da logo
               light: '#FFAEC9',   // Rosa claro do topo do gradiente
               dark: '#A6265A'
             }
@@ -29,20 +29,22 @@
   </script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=400;500;600;700;800&display=swap');
-    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    body { 
+      font-family: 'Plus Jakarta Sans', sans-serif; 
+    }
     .glass-effect {
       background: rgba(255, 255, 255, 0.85);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(10, 4, 92, 0.1);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(10, 4, 92, 0.08);
     }
     .card-transition {
       transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .card-transition:hover {
-      transform: translateY(-6px);
-      border-color: rgba(224, 82, 139, 0.4);
-      box-shadow: 0 20px 40px -15px rgba(10, 4, 92, 0.15);
+      transform: translateY(-8px);
+      border-color: rgba(224, 82, 139, 0.3);
+      box-shadow: 0 22px 40px -15px rgba(10, 4, 92, 0.12);
     }
     .gradient-btn {
       background: linear-gradient(135deg, #FFAEC9 0%, #E0528B 100%);
@@ -50,44 +52,54 @@
       transition: all 0.3s ease;
     }
     .gradient-btn:hover {
-      box-shadow: 0 8px 20px rgba(224, 82, 139, 0.4);
+      box-shadow: 0 8px 25px rgba(224, 82, 139, 0.45);
       transform: scale(1.02);
     }
     .glow-sphere {
       position: absolute;
       border-radius: 50%;
-      filter: blur(100px);
+      filter: blur(120px);
       z-index: 0;
-      opacity: 0.15;
+      opacity: 0.12;
     }
   </style>
 </head>
-<body class="antialiased bg-[#F4F5FA] text-slate-800 min-h-screen relative overflow-x-hidden">
+<body class="antialiased bg-[#F3F4F9] text-slate-800 min-h-screen relative overflow-x-hidden">
 
-  <!-- Feedback Inicial de Carregamento Elegante -->
-  <div id="loading-overlay" class="fixed inset-0 z-50 bg-[#F4F5FA] flex flex-col items-center justify-center transition-opacity duration-500">
-    <div class="relative flex items-center justify-center mb-4">
-      <div class="animate-ping absolute inline-flex h-16 w-12 rounded-full bg-rose-light opacity-75"></div>
-      <span class="relative text-5xl">🐾</span>
+  <!-- 🚪 PORTAS DO PET SHOP (Animação de Entrada e Carregamento) -->
+  <div id="petshop-doors" class="fixed inset-0 z-50 flex overflow-hidden">
+    <!-- Porta Esquerda -->
+    <div id="door-left" class="w-1/2 h-full bg-marinho flex flex-col justify-center items-end pr-6 md:pr-12 transition-transform duration-1000 ease-in-out border-r-2 border-rose-light/20 shadow-2xl">
+      <div class="text-right">
+        <span class="text-6xl md:text-7xl block mb-2 animate-bounce">🐾</span>
+        <h2 class="text-2xl md:text-4xl font-extrabold text-rose-light tracking-tight">Profissão Pet</h2>
+      </div>
     </div>
-    <h2 class="text-xl font-bold text-marinho animate-pulse">Preparando sua Vitrine VIP...</h2>
-    <p class="text-xs text-slate-400 mt-1">Buscando seu saldo e recompensas de forma segura</p>
+    <!-- Porta Direita -->
+    <div id="door-right" class="w-1/2 h-full bg-marinho flex flex-col justify-center items-start pl-6 md:pl-12 transition-transform duration-1000 ease-in-out border-l-2 border-rose-light/20 shadow-2xl">
+      <div class="text-left">
+        <span class="text-6xl md:text-7xl block mb-2 invisible">🐾</span>
+        <h2 class="text-2xl md:text-4xl font-extrabold text-white tracking-tight">Store</h2>
+        <span class="text-xs md:text-sm text-rose-light tracking-widest uppercase font-black animate-pulse block mt-1">Abrindo as portas...</span>
+      </div>
+    </div>
   </div>
 
-  <div class="glow-sphere w-[400px] h-[400px] bg-rose-light top-[-50px] left-[-50px]"></div>
-  <div class="glow-sphere w-[500px] h-[500px] bg-marinho-light bottom-[-100px] right-[-50px]"></div>
+  <!-- Esferas de Brilho de Fundo -->
+  <div class="glow-sphere w-[500px] h-[500px] bg-rose-light top-[-100px] left-[-100px]"></div>
+  <div class="glow-sphere w-[600px] h-[600px] bg-marinho-light bottom-[-200px] right-[-100px]"></div>
 
   <div class="max-w-6xl mx-auto p-4 md:p-8 relative z-10 hidden" id="main-content-layout">
     <!-- HEADER -->
-    <header class="glass-effect rounded-3xl p-6 mb-8 flex flex-col md:flex-row justify-between items-center gap-6 shadow-sm border-l-4 border-rose">
+    <header class="glass-effect rounded-3xl p-6 mb-8 flex flex-col md:flex-row justify-between items-center gap-6 shadow-md border-l-8 border-rose">
       <div class="flex items-center gap-4">
         <div class="w-14 h-14 rounded-2xl gradient-btn flex items-center justify-center text-white font-extrabold text-3xl shadow-md">🐾</div>
         <div>
-          <h1 class="text-2xl font-extrabold tracking-tight text-marinho">Profissão Pet <span class="text-rose font-black">VIP</span></h1>
-          <p class="text-xs text-slate-500 font-medium">Movimento Aprender e Cuidar</p>
+          <h1 class="text-2xl md:text-3xl font-black tracking-tight text-marinho">Profissão Pet <span class="text-rose font-black">Store</span></h1>
+          <p class="text-xs text-slate-500 font-bold uppercase tracking-widest mt-0.5">Movimento Aprender e Cuidar</p>
         </div>
       </div>
-      <div class="flex items-center gap-6 bg-white/90 px-6 py-4 rounded-2xl border border-marinho/10 shadow-sm">
+      <div class="flex items-center gap-6 bg-white/95 px-6 py-4 rounded-2xl border border-marinho/10 shadow-sm">
         <div class="text-right">
           <span class="text-xs text-slate-400 block uppercase tracking-widest font-bold">Saldo Disponível</span>
           <span id="saldo-arrasas" class="text-3xl font-black text-marinho">---</span>
@@ -114,7 +126,7 @@
         <h2 class="text-lg font-bold text-marinho flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full bg-rose animate-pulse"></span> Recompensas Disponíveis
         </h2>
-        <span class="text-xs bg-marinho/5 text-marinho px-3 py-1 rounded-full border border-marinho/10 font-semibold font-sans">Estoque Sincronizado</span>
+        <span class="text-xs bg-marinho/5 text-marinho px-3 py-1.5 rounded-full border border-marinho/10 font-bold font-sans">Estoque Sincronizado</span>
       </div>
       <div id="recompensas-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     </main>
@@ -160,7 +172,12 @@
         emailAlunaLogada = emailParam.trim().toLowerCase();
         carregarDadosLoja();
       } else {
-        document.getElementById('loading-overlay').innerHTML = `<h2 class="text-xl font-bold text-rose">Erro: Acesso não autorizado.</h2>`;
+        document.getElementById('petshop-doors').innerHTML = `
+          <div class="bg-marinho w-full h-full flex flex-col items-center justify-center p-4 text-center">
+            <h2 class="text-2xl font-bold text-rose-light">Acesso restrito ao Profissão Pet Store.</h2>
+            <p class="text-sm text-white/60 mt-1">Nenhum e-mail de login foi identificado.</p>
+          </div>
+        `;
       }
     });
 
@@ -177,7 +194,12 @@
             await buscarCatalogoMake();
           } else {
             showToast("Aluna não localizada na base.", "❌");
-            document.getElementById('loading-overlay').innerHTML = `<h2 class="text-xl font-bold text-marinho">Aluna não localizada na base do Profissão Pet.</h2>`;
+            document.getElementById('petshop-doors').innerHTML = `
+              <div class="bg-marinho w-full h-full flex flex-col items-center justify-center p-4 text-center">
+                <h2 class="text-2xl font-bold text-white">Aluna não cadastrada</h2>
+                <p class="text-sm text-rose-light mt-1">Não localizamos seu registro na base do Profissão Pet.</p>
+              </div>
+            `;
           }
         });
       } catch (err) {
@@ -196,15 +218,20 @@
           }));
           renderizarProdutos(catalogoRecompensas);
           
-          // Remove a tela de carregamento suavemente após tudo preenchido
-          document.getElementById('loading-overlay').classList.add('opacity-0');
+          // 🚪 Animação de Abertura das Portas do Pet Shop!
+          document.getElementById('door-left').style.transform = 'translateX(-100%)';
+          document.getElementById('door-right').style.transform = 'translateX(100%)';
+          
+          // Libera a renderização da loja em segundo plano de forma instantânea
+          document.getElementById('main-content-layout').classList.remove('hidden');
+          
+          // Remove as portas do DOM após a conclusão da animação
           setTimeout(() => {
-            document.getElementById('loading-overlay').classList.add('hidden');
-            document.getElementById('main-content-layout').classList.remove('hidden');
-          }, 500);
+            document.getElementById('petshop-doors').classList.add('hidden');
+          }, 1000);
         }
       } catch (err) {
-        showToast("Erro ao carregar prêmios.", "⚠️");
+        showToast("Erro ao carregar prêmios do catálogo.", "⚠️");
       }
     }
 
@@ -217,29 +244,29 @@
       const grid = document.getElementById('recompensas-grid');
       grid.innerHTML = '';
       if (produtos.length === 0) {
-        grid.innerHTML = `<p class="col-span-full text-center text-slate-400 py-8 font-medium">Nenhum prêmio disponível no estoque.</p>`;
+        grid.innerHTML = `<p class="col-span-full text-center text-slate-400 py-12 font-medium">Nenhum prêmio disponível em estoque no momento.</p>`;
         return;
       }
       produtos.forEach(item => {
         const podeComprar = saldoAtual >= item.custo;
         const btnClasse = podeComprar ? 'gradient-btn hover:scale-[1.01]' : 'bg-slate-100 text-slate-400 cursor-not-allowed';
         grid.innerHTML += `
-          <div class="glass-effect rounded-2xl overflow-hidden card-transition flex flex-col justify-between h-full bg-white shadow-sm border border-slate-100">
-            <div class="relative h-44 overflow-hidden bg-slate-100">
+          <div class="glass-effect rounded-3xl overflow-hidden card-transition flex flex-col justify-between h-full bg-white shadow-sm border border-slate-100">
+            <div class="relative h-48 overflow-hidden bg-slate-50">
               <img src="${item.imagem}" alt="${item.titulo}" class="w-full h-full object-cover">
-              <span class="absolute top-3 right-3 bg-white/95 text-marinho text-xs font-bold px-3 py-1.5 rounded-full border border-marinho/10 shadow-sm">${item.categoria}</span>
+              <span class="absolute top-3 right-3 bg-white/95 text-marinho text-xs font-bold px-3.5 py-1.5 rounded-full border border-marinho/10 shadow-sm">${item.categoria}</span>
             </div>
-            <div class="p-5 flex-grow flex flex-col justify-between">
+            <div class="p-6 flex-grow flex flex-col justify-between">
               <div>
-                <h3 class="text-base font-extrabold text-marinho mb-1">${item.titulo}</h3>
+                <h3 class="text-base md:text-lg font-extrabold text-marinho mb-1">${item.titulo}</h3>
                 <p class="text-xs text-slate-500 leading-relaxed mb-4">${item.descricao}</p>
               </div>
               <div class="mt-4">
-                <div class="flex justify-between items-center mb-3">
-                  <span class="text-xs text-slate-400 font-bold">Custo</span>
-                  <span class="text-lg font-extrabold text-marinho">${item.custo} <span class="text-xs font-bold">Arrasas</span></span>
+                <div class="flex justify-between items-center mb-4">
+                  <span class="text-xs text-slate-400 font-extrabold uppercase tracking-wider">Custo</span>
+                  <span class="text-xl font-black text-rose">${item.custo} <span class="text-xs font-bold">Arrasas</span></span>
                 </div>
-                <button onclick="${podeComprar ? `openModal('${item.id}', '${item.titulo}', ${item.custo})` : ''}" class="w-full py-2.5 rounded-xl font-bold text-sm transition-all duration-300 ${btnClasse}" ${!podeComprar ? 'disabled' : ''}>
+                <button onclick="${podeComprar ? `openModal('${item.id}', '${item.titulo}', ${item.custo})` : ''}" class="w-full py-3 rounded-2xl font-bold text-sm transition-all duration-300 ${btnClasse}" ${!podeComprar ? 'disabled' : ''}>
                   ${podeComprar ? 'Resgatar Recompensa' : 'Saldo Insuficiente'}
                 </button>
               </div>
@@ -250,7 +277,7 @@
 
     function openModal(id, titulo, custo) {
       itemParaResgate = { id, titulo, custo };
-      document.getElementById('modal-desc').innerText = `Confirmar o resgate de "${titulo}"? Seu progresso de ranking continuará igual.`;
+      document.getElementById('modal-desc').innerText = `Confirmar o resgate de "${titulo}"? Seu saldo será atualizado e seu progresso no ranking continuará intacto.`;
       document.getElementById('modal-price').innerText = `${custo} Arrasas`;
       document.getElementById('confirm-modal').classList.remove('hidden');
       setTimeout(() => document.getElementById('modal-content').classList.remove('scale-95', 'opacity-0'), 10);
@@ -285,23 +312,27 @@
           renderizarSaldo(saldoAtual, xpTotal);
           renderizarProdutos(catalogoRecompensas);
           
-          // Exibe feedback inspirador dentro do modal
+          // Efeito de celebração visual maravilhoso e limpo de textos de e-mail!
           document.getElementById('modal-body-wrapper').innerHTML = `
             <span class="text-6xl block mb-4 animate-bounce">✨</span>
             <h3 class="text-2xl font-black text-marinho mb-2">Parabéns, ${alunaNome}!</h3>
-            <p class="text-sm text-slate-600 px-4 leading-relaxed mb-6">Cada conquista sua é o reflexo de todo o seu cuidado e dedicação. Seu prêmio foi solicitado com sucesso!</p>
-            <div class="text-xs bg-rose-light/20 text-rose font-bold p-3 rounded-xl">Um e-mail de confirmação foi enviado para você.</div>
+            <p class="text-sm text-slate-600 px-4 leading-relaxed mb-6 font-medium">Cada conquista sua é o reflexo de todo o seu cuidado e dedicação aos animais. Seu prêmio foi solicitado com sucesso!</p>
+            <div class="text-xs bg-rose/10 text-rose font-bold p-3 rounded-xl border border-rose/25">Continue transformando territórios através do cuidado! 🐾</div>
           `;
           
-          // Fecha o modal automaticamente após 4.5 segundos
+          // Fecha o modal e atualiza a página suavemente após 4.5 segundos
           setTimeout(() => {
             closeModal();
             setTimeout(() => { location.reload(); }, 500);
           }, 4500);
+        } else {
+          showToast("Erro ao processar o resgate no servidor.", "❌");
+          btn.innerText = "Resgatar";
+          btn.disabled = false;
         }
       })
       .catch(() => {
-        showToast("Erro ao processar resgate.", "❌");
+        showToast("Houve um erro de comunicação.", "❌");
         btn.innerText = "Resgatar";
         btn.disabled = false;
       });
