@@ -12,16 +12,15 @@
         extend: {
           colors: {
             marinho: {
-              DEFAULT: '#0B132B',
-              light: '#1C2541',
-              dark: '#050A18',
+              DEFAULT: '#0A045C', // Azul profundo da logo
+              light: '#171175',
+              dark: '#050236',
               card: '#FFFFFF'
             },
             rose: {
-              DEFAULT: '#E8A7A1',
-              light: '#F3C1C6',
-              baby: '#FBCFE8',
-              dark: '#C97A73'
+              DEFAULT: '#E0528B', // Rosa intermediário/vibrante
+              light: '#FFAEC9',   // Rosa claro do topo do gradiente
+              dark: '#A6265A'
             }
           }
         }
@@ -32,26 +31,26 @@
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=400;500;600;700;800&display=swap');
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
     .glass-effect {
-      background: rgba(255, 255, 255, 0.75);
+      background: rgba(255, 255, 255, 0.85);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(232, 167, 161, 0.25);
+      border: 1px solid rgba(10, 4, 92, 0.1);
     }
     .card-transition {
       transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .card-transition:hover {
       transform: translateY(-6px);
-      border-color: rgba(232, 167, 161, 0.6);
-      box-shadow: 0 20px 40px -15px rgba(232, 167, 161, 0.25);
+      border-color: rgba(224, 82, 139, 0.4);
+      box-shadow: 0 20px 40px -15px rgba(10, 4, 92, 0.15);
     }
     .gradient-btn {
-      background: linear-gradient(135deg, #E8A7A1 0%, #C97A73 100%);
+      background: linear-gradient(135deg, #FFAEC9 0%, #E0528B 100%);
       color: #FFFFFF !important;
       transition: all 0.3s ease;
     }
     .gradient-btn:hover {
-      box-shadow: 0 8px 20px rgba(232, 167, 161, 0.45);
+      box-shadow: 0 8px 20px rgba(224, 82, 139, 0.4);
       transform: scale(1.02);
     }
     .glow-sphere {
@@ -59,35 +58,45 @@
       border-radius: 50%;
       filter: blur(100px);
       z-index: 0;
-      opacity: 0.35;
+      opacity: 0.15;
     }
   </style>
 </head>
-<body class="antialiased bg-[#F8FAFC] text-slate-800 min-h-screen p-4 md:p-8 relative overflow-hidden">
+<body class="antialiased bg-[#F4F5FA] text-slate-800 min-h-screen relative overflow-x-hidden">
 
-  <div class="glow-sphere w-[400px] h-[400px] bg-rose-light/40 top-[-50px] left-[-50px]"></div>
-  <div class="glow-sphere w-[500px] h-[500px] bg-sky-200/40 bottom-[-100px] right-[-50px]"></div>
+  <!-- Feedback Inicial de Carregamento Elegante -->
+  <div id="loading-overlay" class="fixed inset-0 z-50 bg-[#F4F5FA] flex flex-col items-center justify-center transition-opacity duration-500">
+    <div class="relative flex items-center justify-center mb-4">
+      <div class="animate-ping absolute inline-flex h-16 w-12 rounded-full bg-rose-light opacity-75"></div>
+      <span class="relative text-5xl">🐾</span>
+    </div>
+    <h2 class="text-xl font-bold text-marinho animate-pulse">Preparando sua Vitrine VIP...</h2>
+    <p class="text-xs text-slate-400 mt-1">Buscando seu saldo e recompensas de forma segura</p>
+  </div>
 
-  <div class="max-w-6xl mx-auto relative z-10">
+  <div class="glow-sphere w-[400px] h-[400px] bg-rose-light top-[-50px] left-[-50px]"></div>
+  <div class="glow-sphere w-[500px] h-[500px] bg-marinho-light bottom-[-100px] right-[-50px]"></div>
+
+  <div class="max-w-6xl mx-auto p-4 md:p-8 relative z-10 hidden" id="main-content-layout">
     <!-- HEADER -->
-    <header class="glass-effect rounded-3xl p-6 mb-8 flex flex-col md:flex-row justify-between items-center gap-6 shadow-sm">
+    <header class="glass-effect rounded-3xl p-6 mb-8 flex flex-col md:flex-row justify-between items-center gap-6 shadow-sm border-l-4 border-rose">
       <div class="flex items-center gap-4">
-        <div class="w-12 h-12 rounded-2xl gradient-btn flex items-center justify-center text-white font-extrabold text-2xl shadow-md">🐾</div>
+        <div class="w-14 h-14 rounded-2xl gradient-btn flex items-center justify-center text-white font-extrabold text-3xl shadow-md">🐾</div>
         <div>
-          <h1 class="text-2xl font-extrabold tracking-tight text-marinho">Profissão Pet <span class="text-rose-dark font-black">VIP</span></h1>
-          <p class="text-xs text-slate-500">Troque suas Arrasas sem perder seu progresso de experiência!</p>
+          <h1 class="text-2xl font-extrabold tracking-tight text-marinho">Profissão Pet <span class="text-rose font-black">VIP</span></h1>
+          <p class="text-xs text-slate-500 font-medium">Movimento Aprender e Cuidar</p>
         </div>
       </div>
-      <div class="flex items-center gap-6 bg-white/90 px-6 py-4 rounded-2xl border border-rose/20 shadow-sm">
+      <div class="flex items-center gap-6 bg-white/90 px-6 py-4 rounded-2xl border border-marinho/10 shadow-sm">
         <div class="text-right">
           <span class="text-xs text-slate-400 block uppercase tracking-widest font-bold">Saldo Disponível</span>
-          <span id="saldo-arrasas" class="text-3xl font-black text-rose-dark">---</span>
-          <span class="text-xs text-rose-dark font-bold"> Arrasas 🪙</span>
+          <span id="saldo-arrasas" class="text-3xl font-black text-marinho">---</span>
+          <span class="text-xs text-rose font-bold"> Arrasas 🪙</span>
         </div>
         <div class="h-10 w-[1px] bg-slate-200"></div>
         <div class="text-left">
           <span class="text-xs text-slate-400 block uppercase tracking-widest font-bold">Nível / XP</span>
-          <span id="xp-acumulativo" class="text-xl font-bold text-marinho">---</span>
+          <span id="xp-acumulativo" class="text-xl font-bold text-marinho-light">---</span>
           <span class="text-xs text-slate-400 block">Pontos Totais</span>
         </div>
       </div>
@@ -103,28 +112,24 @@
     <main class="mb-12">
       <div class="flex justify-between items-center mb-6">
         <h2 class="text-lg font-bold text-marinho flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-rose-dark animate-pulse"></span> Recompensas Disponíveis
+          <span class="w-2.5 h-2.5 rounded-full bg-rose animate-pulse"></span> Recompensas Disponíveis
         </h2>
-        <span class="text-xs bg-rose/10 text-rose-dark px-3 py-1 rounded-full border border-rose/20 font-semibold font-sans">Estoque via Make</span>
+        <span class="text-xs bg-marinho/5 text-marinho px-3 py-1 rounded-full border border-marinho/10 font-semibold font-sans">Estoque Sincronizado</span>
       </div>
-      <div id="recompensas-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div class="col-span-full text-center py-12">
-          <p class="text-slate-500 animate-pulse font-medium">Buscando prateleira de recompensas...</p>
-        </div>
-      </div>
+      <div id="recompensas-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     </main>
   </div>
 
   <!-- MODAL -->
-  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-effect rounded-3xl p-8 max-w-md w-full border border-rose/30 transform scale-95 opacity-0 transition-all duration-300" id="modal-content">
-      <div class="text-center">
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-marinho/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-effect rounded-3xl p-8 max-w-md w-full border border-rose-light/50 transform scale-95 opacity-0 transition-all duration-300" id="modal-content">
+      <div class="text-center" id="modal-body-wrapper">
         <span class="text-5xl block mb-4">🎁</span>
         <h3 class="text-xl font-bold text-marinho mb-2">Confirmar Resgate?</h3>
         <p class="text-sm text-slate-600 mb-6" id="modal-desc">Você está prestes a resgatar este prêmio.</p>
-        <div class="bg-white/80 p-4 rounded-xl mb-6 border border-rose/10 shadow-sm">
+        <div class="bg-white/80 p-4 rounded-xl mb-6 border border-marinho/5 shadow-sm">
           <span class="text-xs text-slate-400 block mb-1">Custo do item</span>
-          <span id="modal-price" class="text-2xl font-black text-rose-dark">--- Arrasas</span>
+          <span id="modal-price" class="text-2xl font-black text-rose">--- Arrasas</span>
         </div>
         <div class="flex gap-4">
           <button onclick="closeModal()" class="w-1/2 py-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 font-semibold transition-all">Cancelar</button>
@@ -135,7 +140,6 @@
   </div>
 
   <script>
-    // ⚙️ INTEGRAÇÃO DE URLs
     window.APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyCtBQ_wVDEpyKybzHgo9eFswc6tczQuFs53VLzg3t9HuoFbLOVVY_zrVScPxIwG2b0/exec";
     window.MAKE_WEBHOOK_CATALOGO = "https://hook.eu1.make.com/bky5rwy8d1a3k7guiiim3hf4l2mqubrd";
     window.MAKE_WEBHOOK_RESGATE = "https://hook.eu1.make.com/mbbnb695cs4xgojbr46i6ttinwoh7t3t";
@@ -149,7 +153,6 @@
     var itemParaResgate = null;
 
     window.addEventListener('DOMContentLoaded', () => {
-      // Coleta o e-mail diretamente da URL (?email=...) enviado pelo Iframe da Circle
       const urlParams = new URLSearchParams(window.location.search);
       const emailParam = urlParams.get('email');
 
@@ -157,7 +160,7 @@
         emailAlunaLogada = emailParam.trim().toLowerCase();
         carregarDadosLoja();
       } else {
-        showToast("E-mail não identificado na URL.", "❌");
+        document.getElementById('loading-overlay').innerHTML = `<h2 class="text-xl font-bold text-rose">Erro: Acesso não autorizado.</h2>`;
       }
     });
 
@@ -174,6 +177,7 @@
             await buscarCatalogoMake();
           } else {
             showToast("Aluna não localizada na base.", "❌");
+            document.getElementById('loading-overlay').innerHTML = `<h2 class="text-xl font-bold text-marinho">Aluna não localizada na base do Profissão Pet.</h2>`;
           }
         });
       } catch (err) {
@@ -191,6 +195,13 @@
             custo: parseInt(item.custo) || 0, imagem: item.imagem, categoria: item.categoria || "Geral"
           }));
           renderizarProdutos(catalogoRecompensas);
+          
+          // Remove a tela de carregamento suavemente após tudo preenchido
+          document.getElementById('loading-overlay').classList.add('opacity-0');
+          setTimeout(() => {
+            document.getElementById('loading-overlay').classList.add('hidden');
+            document.getElementById('main-content-layout').classList.remove('hidden');
+          }, 500);
         }
       } catch (err) {
         showToast("Erro ao carregar prêmios.", "⚠️");
@@ -206,7 +217,7 @@
       const grid = document.getElementById('recompensas-grid');
       grid.innerHTML = '';
       if (produtos.length === 0) {
-        grid.innerHTML = `<p class="col-span-full text-center text-slate-400 py-8 font-medium">Estoque vazio.</p>`;
+        grid.innerHTML = `<p class="col-span-full text-center text-slate-400 py-8 font-medium">Nenhum prêmio disponível no estoque.</p>`;
         return;
       }
       produtos.forEach(item => {
@@ -216,7 +227,7 @@
           <div class="glass-effect rounded-2xl overflow-hidden card-transition flex flex-col justify-between h-full bg-white shadow-sm border border-slate-100">
             <div class="relative h-44 overflow-hidden bg-slate-100">
               <img src="${item.imagem}" alt="${item.titulo}" class="w-full h-full object-cover">
-              <span class="absolute top-3 right-3 bg-white/95 text-rose-dark text-xs font-bold px-3 py-1.5 rounded-full border border-rose/20 shadow-sm">${item.categoria}</span>
+              <span class="absolute top-3 right-3 bg-white/95 text-marinho text-xs font-bold px-3 py-1.5 rounded-full border border-marinho/10 shadow-sm">${item.categoria}</span>
             </div>
             <div class="p-5 flex-grow flex flex-col justify-between">
               <div>
@@ -226,7 +237,7 @@
               <div class="mt-4">
                 <div class="flex justify-between items-center mb-3">
                   <span class="text-xs text-slate-400 font-bold">Custo</span>
-                  <span class="text-lg font-extrabold text-rose-dark">${item.custo} <span class="text-xs font-bold">Arrasas</span></span>
+                  <span class="text-lg font-extrabold text-marinho">${item.custo} <span class="text-xs font-bold">Arrasas</span></span>
                 </div>
                 <button onclick="${podeComprar ? `openModal('${item.id}', '${item.titulo}', ${item.custo})` : ''}" class="w-full py-2.5 rounded-xl font-bold text-sm transition-all duration-300 ${btnClasse}" ${!podeComprar ? 'disabled' : ''}>
                   ${podeComprar ? 'Resgatar Recompensa' : 'Saldo Insuficiente'}
@@ -246,7 +257,7 @@
     }
 
     function closeModal() {
-      document.getElementById('modal-content').add('scale-95', 'opacity-0');
+      document.getElementById('modal-content').classList.add('scale-95', 'opacity-0');
       setTimeout(() => {
         document.getElementById('confirm-modal').classList.add('hidden');
         itemParaResgate = null;
@@ -273,14 +284,26 @@
           saldoAtual -= itemParaResgate.custo;
           renderizarSaldo(saldoAtual, xpTotal);
           renderizarProdutos(catalogoRecompensas);
-          showToast("Pedido de resgate enviado com sucesso! 🎉", "🎁");
-          setTimeout(carregarDadosLoja, 5000);
+          
+          // Exibe feedback inspirador dentro do modal
+          document.getElementById('modal-body-wrapper').innerHTML = `
+            <span class="text-6xl block mb-4 animate-bounce">✨</span>
+            <h3 class="text-2xl font-black text-marinho mb-2">Parabéns, ${alunaNome}!</h3>
+            <p class="text-sm text-slate-600 px-4 leading-relaxed mb-6">Cada conquista sua é o reflexo de todo o seu cuidado e dedicação. Seu prêmio foi solicitado com sucesso!</p>
+            <div class="text-xs bg-rose-light/20 text-rose font-bold p-3 rounded-xl">Um e-mail de confirmação foi enviado para você.</div>
+          `;
+          
+          // Fecha o modal automaticamente após 4.5 segundos
+          setTimeout(() => {
+            closeModal();
+            setTimeout(() => { location.reload(); }, 500);
+          }, 4500);
         }
       })
-      .finally(() => {
+      .catch(() => {
+        showToast("Erro ao processar resgate.", "❌");
         btn.innerText = "Resgatar";
         btn.disabled = false;
-        closeModal();
       });
     });
 
