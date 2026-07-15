@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loja de Recompensas - Profissão Pet</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            marinho: {
+              DEFAULT: '#0B132B',
+              light: '#1C2541',
+              dark: '#050A18',
+              card: '#FFFFFF'
+            },
+            rose: {
+              DEFAULT: '#E8A7A1',
+              light: '#F3C1C6',
+              baby: '#FBCFE8',
+              dark: '#C97A73'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .glass-effect {
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(232, 167, 161, 0.25);
+    }
+    .card-transition {
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .card-transition:hover {
+      transform: translateY(-6px);
+      border-color: rgba(232, 167, 161, 0.6);
+      box-shadow: 0 20px 40px -15px rgba(232, 167, 161, 0.25);
+    }
+    .gradient-btn {
+      background: linear-gradient(135deg, #E8A7A1 0%, #C97A73 100%);
+      color: #FFFFFF !important;
+      transition: all 0.3s ease;
+    }
+    .gradient-btn:hover {
+      box-shadow: 0 8px 20px rgba(232, 167, 161, 0.45);
+      transform: scale(1.02);
+    }
+    .glow-sphere {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      z-index: 0;
+      opacity: 0.35;
+    }
+  </style>
+</head>
+<body class="antialiased bg-[#F8FAFC] text-slate-800 min-h-screen p-4 md:p-8 relative overflow-hidden">
+
+  <div class="glow-sphere w-[400px] h-[400px] bg-rose-light/40 top-[-50px] left-[-50px]"></div>
+  <div class="glow-sphere w-[500px] h-[500px] bg-sky-200/40 bottom-[-100px] right-[-50px]"></div>
+
+  <div class="max-w-6xl mx-auto relative z-10">
+    <!-- HEADER -->
+    <header class="glass-effect rounded-3xl p-6 mb-8 flex flex-col md:flex-row justify-between items-center gap-6 shadow-sm">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl gradient-btn flex items-center justify-center text-white font-extrabold text-2xl shadow-md">🐾</div>
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight text-marinho">Profissão Pet <span class="text-rose-dark font-black">VIP</span></h1>
+          <p class="text-xs text-slate-500">Troque suas Arrasas sem perder seu progresso de experiência!</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-6 bg-white/90 px-6 py-4 rounded-2xl border border-rose/20 shadow-sm">
+        <div class="text-right">
+          <span class="text-xs text-slate-400 block uppercase tracking-widest font-bold">Saldo Disponível</span>
+          <span id="saldo-arrasas" class="text-3xl font-black text-rose-dark">---</span>
+          <span class="text-xs text-rose-dark font-bold"> Arrasas 🪙</span>
+        </div>
+        <div class="h-10 w-[1px] bg-slate-200"></div>
+        <div class="text-left">
+          <span class="text-xs text-slate-400 block uppercase tracking-widest font-bold">Nível / XP</span>
+          <span id="xp-acumulativo" class="text-xl font-bold text-marinho">---</span>
+          <span class="text-xs text-slate-400 block">Pontos Totais</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- NOTIFICAÇÃO TOAST -->
+    <div id="toast-notification" class="hidden fixed top-5 right-5 z-50 glass-effect border-rose px-6 py-4 rounded-xl shadow-2xl flex items-center gap-3 transition-all duration-300 transform translate-y-[-20px] opacity-0">
+      <span id="toast-icon" class="text-xl"></span>
+      <p id="toast-message" class="text-sm font-semibold text-slate-800"></p>
+    </div>
+
+    <!-- VITRINE -->
+    <main class="mb-12">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-lg font-bold text-marinho flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-dark animate-pulse"></span> Recompensas Disponíveis
+        </h2>
+        <span class="text-xs bg-rose/10 text-rose-dark px-3 py-1 rounded-full border border-rose/20 font-semibold font-sans">Estoque via Make</span>
+      </div>
+      <div id="recompensas-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="col-span-full text-center py-12">
+          <p class="text-slate-500 animate-pulse font-medium">Buscando prateleira de recompensas...</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-effect rounded-3xl p-8 max-w-md w-full border border-rose/30 transform scale-95 opacity-0 transition-all duration-300" id="modal-content">
+      <div class="text-center">
+        <span class="text-5xl block mb-4">🎁</span>
+        <h3 class="text-xl font-bold text-marinho mb-2">Confirmar Resgate?</h3>
+        <p class="text-sm text-slate-600 mb-6" id="modal-desc">Você está prestes a resgatar este prêmio.</p>
+        <div class="bg-white/80 p-4 rounded-xl mb-6 border border-rose/10 shadow-sm">
+          <span class="text-xs text-slate-400 block mb-1">Custo do item</span>
+          <span id="modal-price" class="text-2xl font-black text-rose-dark">--- Arrasas</span>
+        </div>
+        <div class="flex gap-4">
+          <button onclick="closeModal()" class="w-1/2 py-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 font-semibold transition-all">Cancelar</button>
+          <button id="btn-confirm-redeem" class="w-1/2 py-3 rounded-xl gradient-btn font-bold">Resgatar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ⚙️ INTEGRAÇÃO DE URLs
+    window.APPS_SCRIPT_URL = "https://script.google.com/macros/s/1e2MfXxnGHnkifeh-uJiRrSYuI8rxbp-GCdWvNpj-lgI/exec";
+    window.MAKE_WEBHOOK_CATALOGO = "https://hook.eu1.make.com/bky5rwy8d1a3k7guiiim3hf4l2mqubrd";
+    window.MAKE_WEBHOOK_RESGATE = "https://hook.eu1.make.com/mbbnb695cs4xgojbr46i6ttinwoh7t3t";
+
+    var emailAlunaLogada = ""; 
+    var saldoAtual = 0;
+    var xpTotal = 0;
+    var alunaNome = "";
+    var alunaCpf = "";
+    var catalogoRecompensas = [];
+    var itemParaResgate = null;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      // Coleta o e-mail diretamente da URL (?email=...) enviado pelo Iframe da Circle
+      const urlParams = new URLSearchParams(window.location.search);
+      const emailParam = urlParams.get('email');
+
+      if (emailParam) {
+        emailAlunaLogada = emailParam.trim().toLowerCase();
+        carregarDadosLoja();
+      } else {
+        showToast("E-mail não identificado na URL.", "❌");
+      }
+    });
+
+    async function carregarDadosLoja() {
+      try {
+        const urlAluna = `${window.APPS_SCRIPT_URL}?email=${encodeURIComponent(emailAlunaLogada)}`;
+        executarChamadaJSONP(urlAluna, async (dadosAluna) => {
+          if (dadosAluna && dadosAluna.encontrado) {
+            saldoAtual = dadosAluna.arrasas;
+            xpTotal = dadosAluna.xp;
+            alunaNome = dadosAluna.nome;
+            alunaCpf = dadosAluna.cpf;
+            renderizarSaldo(saldoAtual, xpTotal);
+            await buscarCatalogoMake();
+          } else {
+            showToast("Aluna não localizada na base.", "❌");
+          }
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function buscarCatalogoMake() {
+      try {
+        const response = await fetch(window.MAKE_WEBHOOK_CATALOGO);
+        if (response.ok) {
+          const dados = await response.json();
+          catalogoRecompensas = (Array.isArray(dados) ? dados : dados.recompensas || []).map(item => ({
+            id: item.id, titulo: item.titulo, descricao: item.descricao,
+            custo: parseInt(item.custo) || 0, imagem: item.imagem, categoria: item.categoria || "Geral"
+          }));
+          renderizarProdutos(catalogoRecompensas);
+        }
+      } catch (err) {
+        showToast("Erro ao carregar prêmios.", "⚠️");
+      }
+    }
+
+    function renderizarSaldo(saldo, xp) {
+      document.getElementById('saldo-arrasas').innerText = saldo.toLocaleString();
+      document.getElementById('xp-acumulativo').innerText = xp.toLocaleString() + ' XP';
+    }
+
+    function renderizarProdutos(produtos) {
+      const grid = document.getElementById('recompensas-grid');
+      grid.innerHTML = '';
+      if (produtos.length === 0) {
+        grid.innerHTML = `<p class="col-span-full text-center text-slate-400 py-8 font-medium">Estoque vazio.</p>`;
+        return;
+      }
+      produtos.forEach(item => {
+        const podeComprar = saldoAtual >= item.custo;
+        const btnClasse = podeComprar ? 'gradient-btn hover:scale-[1.01]' : 'bg-slate-100 text-slate-400 cursor-not-allowed';
+        grid.innerHTML += `
+          <div class="glass-effect rounded-2xl overflow-hidden card-transition flex flex-col justify-between h-full bg-white shadow-sm border border-slate-100">
+            <div class="relative h-44 overflow-hidden bg-slate-100">
+              <img src="${item.imagem}" alt="${item.titulo}" class="w-full h-full object-cover">
+              <span class="absolute top-3 right-3 bg-white/95 text-rose-dark text-xs font-bold px-3 py-1.5 rounded-full border border-rose/20 shadow-sm">${item.categoria}</span>
+            </div>
+            <div class="p-5 flex-grow flex flex-col justify-between">
+              <div>
+                <h3 class="text-base font-extrabold text-marinho mb-1">${item.titulo}</h3>
+                <p class="text-xs text-slate-500 leading-relaxed mb-4">${item.descricao}</p>
+              </div>
+              <div class="mt-4">
+                <div class="flex justify-between items-center mb-3">
+                  <span class="text-xs text-slate-400 font-bold">Custo</span>
+                  <span class="text-lg font-extrabold text-rose-dark">${item.custo} <span class="text-xs font-bold">Arrasas</span></span>
+                </div>
+                <button onclick="${podeComprar ? `openModal('${item.id}', '${item.titulo}', ${item.custo})` : ''}" class="w-full py-2.5 rounded-xl font-bold text-sm transition-all duration-300 ${btnClasse}" ${!podeComprar ? 'disabled' : ''}>
+                  ${podeComprar ? 'Resgatar Recompensa' : 'Saldo Insuficiente'}
+                </button>
+              </div>
+            </div>
+          </div>`;
+      });
+    }
+
+    function openModal(id, titulo, custo) {
+      itemParaResgate = { id, titulo, custo };
+      document.getElementById('modal-desc').innerText = `Confirmar o resgate de "${titulo}"? Seu progresso de ranking continuará igual.`;
+      document.getElementById('modal-price').innerText = `${custo} Arrasas`;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('modal-content').classList.remove('scale-95', 'opacity-0'), 10);
+    }
+
+    function closeModal() {
+      document.getElementById('modal-content').add('scale-95', 'opacity-0');
+      setTimeout(() => {
+        document.getElementById('confirm-modal').classList.add('hidden');
+        itemParaResgate = null;
+      }, 300);
+    }
+
+    document.getElementById('btn-confirm-redeem').addEventListener('click', () => {
+      if (!itemParaResgate) return;
+      const btn = document.getElementById('btn-confirm-redeem');
+      btn.innerText = "Processando...";
+      btn.disabled = true;
+
+      fetch(window.MAKE_WEBHOOK_RESGATE, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          aluna_nome: alunaNome, aluna_email: emailAlunaLogada, aluna_cpf: alunaCpf,
+          recompensa_id: itemParaResgate.id, recompensa_titulo: itemParaResgate.titulo,
+          custo_arrasas: itemParaResgate.custo, tipo_transacao: "resgate_loja", data_solicitacao: new Date().toISOString()
+        })
+      })
+      .then(response => {
+        if (response.ok) {
+          saldoAtual -= itemParaResgate.custo;
+          renderizarSaldo(saldoAtual, xpTotal);
+          renderizarProdutos(catalogoRecompensas);
+          showToast("Pedido de resgate enviado com sucesso! 🎉", "🎁");
+          setTimeout(carregarDadosLoja, 5000);
+        }
+      })
+      .finally(() => {
+        btn.innerText = "Resgatar";
+        btn.disabled = false;
+        closeModal();
+      });
+    });
+
+    function executarChamadaJSONP(url, callback) {
+      const callbackName = 'jsonp_callback_' + Math.round(100000 * Math.random());
+      window[callbackName] = function(data) {
+        delete window[callbackName];
+        const scriptTag = document.getElementById(callbackName);
+        if (scriptTag && scriptTag.parentNode) scriptTag.parentNode.removeChild(scriptTag);
+        callback(data);
+      };
+      const script = document.createElement('script');
+      script.src = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'callback=' + callbackName;
+      script.id = callbackName;
+      document.body.appendChild(script);
+    }
+
+    function showToast(m, i) {
+      const t = document.getElementById('toast-notification');
+      document.getElementById('toast-icon').innerText = i;
+      document.getElementById('toast-message').innerText = m;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.remove('translate-y-[-20px]', 'opacity-0'), 10);
+      setTimeout(() => {
+        t.classList.add('translate-y-[-20px]', 'opacity-0');
+        setTimeout(() => t.classList.add('hidden'), 300);
+      }, 4500);
+    }
+  </script>
+</body>
+</html>
