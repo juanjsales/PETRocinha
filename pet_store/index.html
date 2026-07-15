@@ -22,6 +22,15 @@
               light: '#FFAEC9',   // Rosa claro do gradiente
               dark: '#A6265A'
             }
+          },
+          animation: {
+            'logo-bounce': 'logoPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+          },
+          keyframes: {
+            logoPulse: {
+              '0%, 100%': { transform: 'scale(1)', opacity: '1' },
+              '50%': { transform: 'scale(1.08)', opacity: '0.85' },
+            }
           }
         }
       }
@@ -29,13 +38,13 @@
   </script>
   <style>
     /* Importando a família de fontes Baloo 2 oficial */
-    @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght=400;500;600;700;800&display=swap');
     
     body, button, h1, h2, h3, p, span { 
       font-family: 'Baloo 2', cursive, sans-serif; 
     }
 
-    /* Transição limpa e suave para os cards, sem sombras exageradas */
+    /* Transição limpa e suave para os cards */
     .store-card {
       background: #FFFFFF;
       border: 2px solid #E2E8F0;
@@ -55,20 +64,56 @@
       background: linear-gradient(135deg, #E0528B 0%, #A6265A 100%);
       transform: scale(1.01);
     }
+
+    /* Barra de progresso infinita */
+    .loading-bar {
+      width: 140px;
+      height: 4px;
+      background-color: rgba(255, 255, 255, 0.2);
+      border-radius: 2px;
+      overflow: hidden;
+      position: relative;
+    }
+    .loading-bar::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 50%;
+      background: linear-gradient(90deg, #FFAEC9, #E0528B);
+      border-radius: 2px;
+      animation: loadingSlide 1.5s infinite linear;
+    }
+    @keyframes loadingSlide {
+      0% { left: -50%; }
+      100% { left: 100%; }
+    }
   </style>
 </head>
 <body class="antialiased bg-[#F5F6FC] text-slate-800 min-h-screen relative overflow-x-hidden">
 
-  <!-- 🚪 TELA DE CARREGAMENTO (Portas do Pet Shop abrindo com a sua Logo oficial) -->
+  <!-- 🚪 TELA DE CARREGAMENTO DINÂMICA (Portas do Pet Shop com Logo Animada e Indicadores de Progresso) -->
   <div id="petshop-doors" class="fixed inset-0 z-50 flex overflow-hidden">
     <!-- Porta Esquerda -->
     <div id="door-left" class="w-1/2 h-full bg-marinho flex flex-col justify-center items-end pr-4 md:pr-8 transition-transform duration-1000 ease-in-out border-r border-rose-light/10 shadow-2xl">
-      <img src="https://raw.githubusercontent.com/juanjsales/PET-Rocinha-assets/main/pet%20(2).png" alt="Profissão Pet" class="w-24 md:w-36 h-auto translate-x-12 md:translate-x-18">
+      <div class="translate-x-12 md:translate-x-18 flex flex-col items-center">
+        <!-- Logo animada pulsante -->
+        <img src="https://raw.githubusercontent.com/juanjsales/PET-Rocinha-assets/main/pet%20(2).png" alt="Profissão Pet" class="w-24 md:w-36 h-auto animate-logo-bounce mb-4">
+        <!-- Barra de carregamento estilosa -->
+        <div class="loading-bar"></div>
+        <!-- Texto de feedback para o usuário -->
+        <span id="loading-status" class="text-xs text-rose-light tracking-wider uppercase font-bold mt-3 animate-pulse">Buscando dados...</span>
+      </div>
     </div>
     <!-- Porta Direita -->
     <div id="door-right" class="w-1/2 h-full bg-marinho flex flex-col justify-center items-start pl-4 md:pl-8 transition-transform duration-1000 ease-in-out border-l border-rose-light/10 shadow-2xl">
-      <!-- Elemento invisível apenas para manter o alinhamento da imagem cortada ao meio -->
-      <img src="https://raw.githubusercontent.com/juanjsales/PET-Rocinha-assets/main/pet%20(2).png" alt="Profissão Pet" class="w-24 md:w-36 h-auto -translate-x-12 md:-translate-x-18 opacity-0">
+      <!-- Mantém o alinhamento central ocultando o elemento duplicado para composição do corte -->
+      <div class="-translate-x-12 md:-translate-x-18 flex flex-col items-center opacity-0 pointer-events-none">
+        <img src="https://raw.githubusercontent.com/juanjsales/PET-Rocinha-assets/main/pet%20(2).png" alt="Profissão Pet" class="w-24 md:w-36 h-auto mb-4">
+        <div class="loading-bar"></div>
+        <span class="text-xs mt-3">Carregando...</span>
+      </div>
     </div>
   </div>
 
@@ -154,12 +199,18 @@
     var catalogoRecompensas = [];
     var itemParaResgate = null;
 
+    function atualizarStatus(texto) {
+      const el = document.getElementById('loading-status');
+      if (el) el.innerText = texto;
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       const urlParams = new URLSearchParams(window.location.search);
       const emailParam = urlParams.get('email');
 
       if (emailParam) {
         emailAlunaLogada = emailParam.trim().toLowerCase();
+        atualizarStatus("Conectando à base...");
         carregarDadosLoja();
       } else {
         document.getElementById('petshop-doors').innerHTML = `
@@ -181,6 +232,7 @@
             alunaNome = dadosAluna.nome;
             alunaCpf = dadosAluna.cpf;
             renderizarSaldo(saldoAtual, xpTotal);
+            atualizarStatus("Sincronizando prêmios...");
             await buscarCatalogoMake();
           } else {
             showToast("Aluna não localizada na base.", "❌");
@@ -194,6 +246,7 @@
         });
       } catch (err) {
         console.error(err);
+        atualizarStatus("Erro de conexão.");
       }
     }
 
@@ -208,18 +261,22 @@
           }));
           renderizarProdutos(catalogoRecompensas);
           
-          // Animação de Abertura das Portas do Pet Shop
-          document.getElementById('door-left').style.transform = 'translateX(-100%)';
-          document.getElementById('door-right').style.transform = 'translateX(100%)';
-          
-          document.getElementById('main-content-layout').classList.remove('hidden');
-          
+          atualizarStatus("Prontinho!");
+
+          // 🚪 Animação de Abertura das Portas do Pet Shop
           setTimeout(() => {
-            document.getElementById('petshop-doors').classList.add('hidden');
-          }, 1000);
+            document.getElementById('door-left').style.transform = 'translateX(-100%)';
+            document.getElementById('door-right').style.transform = 'translateX(100%)';
+            document.getElementById('main-content-layout').classList.remove('hidden');
+            
+            setTimeout(() => {
+              document.getElementById('petshop-doors').classList.add('hidden');
+            }, 1000);
+          }, 400);
         }
       } catch (err) {
         showToast("Erro ao carregar prêmios do catálogo.", "⚠️");
+        atualizarStatus("Erro no inventário.");
       }
     }
 
@@ -300,7 +357,7 @@
           renderizarSaldo(saldoAtual, xpTotal);
           renderizarProdutos(catalogoRecompensas);
           
-          // Modal de comemoração clean e inspirador
+          // Modal de comemoração clean
           document.getElementById('modal-body-wrapper').innerHTML = `
             <span class="text-6xl block mb-4 animate-bounce">✨</span>
             <h3 class="text-3xl font-extrabold text-marinho mb-2">Parabéns, ${alunaNome}!</h3>
