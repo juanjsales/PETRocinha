@@ -95,7 +95,7 @@
 
     /* Barra de progresso moderna e minimalista */
     .loading-bar-container {
-      width: 160px;
+      width: 180px;
       height: 4px;
       background-color: rgba(255, 255, 255, 0.1);
       border-radius: 99px;
@@ -125,15 +125,18 @@
   <div id="entrance-portal">
     <div class="flex flex-col items-center justify-center text-center px-4">
       <!-- Logo perfeitamente centralizada e com efeito de flutuação e brilho -->
-      <img src="https://raw.githubusercontent.com/juanjsales/PET-Rocinha-assets/main/pet%20(2).png" alt="Profissão Pet Store Logo" class="w-32 md:w-44 h-auto pulsing-logo mb-6">
+      <img src="https://raw.githubusercontent.com/juanjsales/PET-Rocinha-assets/main/pet%20(2).png" alt="Profissão Pet Store Logo" class="w-32 md:w-44 h-auto pulsing-logo mb-4">
       
+      <!-- Mensagem Principal de Entrada -->
+      <h2 class="text-white text-lg md:text-xl font-bold tracking-wide mb-3">Entrando na Profissão Pet Store...</h2>
+
       <!-- Indicador de progresso minimalista -->
-      <div class="loading-bar-container mb-4">
+      <div class="loading-bar-container mb-3">
         <div class="loading-bar-progress"></div>
       </div>
       
       <!-- Texto de status dinâmico em tom rosa pastel da logo -->
-      <span id="loading-status" class="text-xs text-rose-light tracking-widest uppercase font-black animate-pulse">Buscando dados da vitrine...</span>
+      <span id="loading-status" class="text-xs text-rose-light tracking-widest uppercase font-black animate-pulse">Iniciando conexão...</span>
     </div>
   </div>
 
