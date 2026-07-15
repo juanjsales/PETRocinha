@@ -12,14 +12,14 @@
         extend: {
           colors: {
             marinho: {
-              DEFAULT: '#0A045C', // Azul profundo oficial da logo
-              light: '#171175',
-              dark: '#050236',
-              card: '#FFFFFF'
+              DEFAULT: '#0A045C', // Azul profundo oficial da sua logo
+              light: '#1B148C',
+              dark: '#050230',
+              bg: '#F5F6FC'
             },
             rose: {
               DEFAULT: '#E0528B', // Rosa vibrante da logo
-              light: '#FFAEC9',   // Rosa claro do topo do gradiente
+              light: '#FFAEC9',   // Rosa claro do gradiente
               dark: '#A6265A'
             }
           }
@@ -28,124 +28,114 @@
     }
   </script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=400;500;600;700;800&display=swap');
-    body { 
-      font-family: 'Plus Jakarta Sans', sans-serif; 
+    /* Importando a família de fontes Baloo 2 oficial */
+    @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap');
+    
+    body, button, h1, h2, h3, p, span { 
+      font-family: 'Baloo 2', cursive, sans-serif; 
     }
-    .glass-effect {
-      background: rgba(255, 255, 255, 0.85);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(10, 4, 92, 0.08);
+
+    /* Transição limpa e suave para os cards, sem sombras exageradas */
+    .store-card {
+      background: #FFFFFF;
+      border: 2px solid #E2E8F0;
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
     }
-    .card-transition {
-      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    .store-card:hover {
+      transform: translateY(-4px);
+      border-color: #E0528B;
+      box-shadow: 0 12px 20px -10px rgba(10, 4, 92, 0.1);
     }
-    .card-transition:hover {
-      transform: translateY(-8px);
-      border-color: rgba(224, 82, 139, 0.3);
-      box-shadow: 0 22px 40px -15px rgba(10, 4, 92, 0.12);
-    }
-    .gradient-btn {
+
+    /* Botão com o gradiente exato da logo */
+    .brand-gradient {
       background: linear-gradient(135deg, #FFAEC9 0%, #E0528B 100%);
-      color: #FFFFFF !important;
-      transition: all 0.3s ease;
     }
-    .gradient-btn:hover {
-      box-shadow: 0 8px 25px rgba(224, 82, 139, 0.45);
-      transform: scale(1.02);
-    }
-    .glow-sphere {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(120px);
-      z-index: 0;
-      opacity: 0.12;
+    .brand-gradient-hover:hover {
+      background: linear-gradient(135deg, #E0528B 0%, #A6265A 100%);
+      transform: scale(1.01);
     }
   </style>
 </head>
-<body class="antialiased bg-[#F3F4F9] text-slate-800 min-h-screen relative overflow-x-hidden">
+<body class="antialiased bg-[#F5F6FC] text-slate-800 min-h-screen relative overflow-x-hidden">
 
-  <!-- 🚪 PORTAS DO PET SHOP (Animação de Entrada e Carregamento) -->
+  <!-- 🚪 TELA DE CARREGAMENTO (Portas do Pet Shop abrindo com a sua Logo oficial) -->
   <div id="petshop-doors" class="fixed inset-0 z-50 flex overflow-hidden">
     <!-- Porta Esquerda -->
-    <div id="door-left" class="w-1/2 h-full bg-marinho flex flex-col justify-center items-end pr-6 md:pr-12 transition-transform duration-1000 ease-in-out border-r-2 border-rose-light/20 shadow-2xl">
-      <div class="text-right">
-        <span class="text-6xl md:text-7xl block mb-2 animate-bounce">🐾</span>
-        <h2 class="text-2xl md:text-4xl font-extrabold text-rose-light tracking-tight">Profissão Pet</h2>
-      </div>
+    <div id="door-left" class="w-1/2 h-full bg-marinho flex flex-col justify-center items-end pr-4 md:pr-8 transition-transform duration-1000 ease-in-out border-r border-rose-light/10 shadow-2xl">
+      <img src="https://raw.githubusercontent.com/juanjsales/PET-Rocinha-assets/main/pet%20(2).png" alt="Profissão Pet" class="w-24 md:w-36 h-auto translate-x-12 md:translate-x-18">
     </div>
     <!-- Porta Direita -->
-    <div id="door-right" class="w-1/2 h-full bg-marinho flex flex-col justify-center items-start pl-6 md:pl-12 transition-transform duration-1000 ease-in-out border-l-2 border-rose-light/20 shadow-2xl">
-      <div class="text-left">
-        <span class="text-6xl md:text-7xl block mb-2 invisible">🐾</span>
-        <h2 class="text-2xl md:text-4xl font-extrabold text-white tracking-tight">Store</h2>
-        <span class="text-xs md:text-sm text-rose-light tracking-widest uppercase font-black animate-pulse block mt-1">Abrindo as portas...</span>
-      </div>
+    <div id="door-right" class="w-1/2 h-full bg-marinho flex flex-col justify-center items-start pl-4 md:pl-8 transition-transform duration-1000 ease-in-out border-l border-rose-light/10 shadow-2xl">
+      <!-- Elemento invisível apenas para manter o alinhamento da imagem cortada ao meio -->
+      <img src="https://raw.githubusercontent.com/juanjsales/PET-Rocinha-assets/main/pet%20(2).png" alt="Profissão Pet" class="w-24 md:w-36 h-auto -translate-x-12 md:-translate-x-18 opacity-0">
     </div>
   </div>
 
-  <!-- Esferas de Brilho de Fundo -->
-  <div class="glow-sphere w-[500px] h-[500px] bg-rose-light top-[-100px] left-[-100px]"></div>
-  <div class="glow-sphere w-[600px] h-[600px] bg-marinho-light bottom-[-200px] right-[-100px]"></div>
-
   <div class="max-w-6xl mx-auto p-4 md:p-8 relative z-10 hidden" id="main-content-layout">
-    <!-- HEADER -->
-    <header class="glass-effect rounded-3xl p-6 mb-8 flex flex-col md:flex-row justify-between items-center gap-6 shadow-md border-l-8 border-rose">
+    
+    <!-- HEADER INTEGRADO COM A LOGO OFICIAL -->
+    <header class="bg-white rounded-3xl p-6 mb-8 flex flex-col md:flex-row justify-between items-center gap-6 border-2 border-marinho/10 shadow-sm">
       <div class="flex items-center gap-4">
-        <div class="w-14 h-14 rounded-2xl gradient-btn flex items-center justify-center text-white font-extrabold text-3xl shadow-md">🐾</div>
+        <!-- Logo Oficial no Header -->
+        <img src="https://raw.githubusercontent.com/juanjsales/PET-Rocinha-assets/main/pet%20(2).png" alt="Logo Profissão Pet" class="w-16 h-16 object-contain">
         <div>
-          <h1 class="text-2xl md:text-3xl font-black tracking-tight text-marinho">Profissão Pet <span class="text-rose font-black">Store</span></h1>
-          <p class="text-xs text-slate-500 font-bold uppercase tracking-widest mt-0.5">Movimento Aprender e Cuidar</p>
+          <h1 class="text-3xl font-extrabold tracking-tight text-marinho leading-none">Profissão Pet <span class="text-rose">Store</span></h1>
+          <p class="text-xs text-slate-400 font-bold uppercase tracking-wider mt-1">Aprender e Cuidar</p>
         </div>
       </div>
-      <div class="flex items-center gap-6 bg-white/95 px-6 py-4 rounded-2xl border border-marinho/10 shadow-sm">
+      
+      <!-- Painel de Pontuação Minimalista e Sólido -->
+      <div class="flex items-center gap-6 bg-marinho/5 px-6 py-3 rounded-2xl border border-marinho/10">
         <div class="text-right">
-          <span class="text-xs text-slate-400 block uppercase tracking-widest font-bold">Saldo Disponível</span>
-          <span id="saldo-arrasas" class="text-3xl font-black text-marinho">---</span>
+          <span class="text-xs text-slate-500 block uppercase tracking-wider font-bold">Saldo Disponível</span>
+          <span id="saldo-arrasas" class="text-3xl font-extrabold text-marinho leading-tight">---</span>
           <span class="text-xs text-rose font-bold"> Arrasas 🪙</span>
         </div>
-        <div class="h-10 w-[1px] bg-slate-200"></div>
+        <div class="h-10 w-[1px] bg-marinho/10"></div>
         <div class="text-left">
-          <span class="text-xs text-slate-400 block uppercase tracking-widest font-bold">Nível / XP</span>
-          <span id="xp-acumulativo" class="text-xl font-bold text-marinho-light">---</span>
-          <span class="text-xs text-slate-400 block">Pontos Totais</span>
+          <span class="text-xs text-slate-500 block uppercase tracking-wider font-bold">Nível / XP</span>
+          <span id="xp-acumulativo" class="text-xl font-bold text-marinho-light leading-tight">---</span>
+          <span class="text-xs text-slate-400 block font-medium">Pontos Totais</span>
         </div>
       </div>
     </header>
 
-    <!-- NOTIFICAÇÃO TOAST -->
-    <div id="toast-notification" class="hidden fixed top-5 right-5 z-50 glass-effect border-rose px-6 py-4 rounded-xl shadow-2xl flex items-center gap-3 transition-all duration-300 transform translate-y-[-20px] opacity-0">
+    <!-- TOAST DE NOTIFICAÇÕES -->
+    <div id="toast-notification" class="hidden fixed top-5 right-5 z-50 bg-white border-2 border-rose px-6 py-4 rounded-2xl shadow-xl flex items-center gap-3 transition-all duration-300 transform translate-y-[-20px] opacity-0">
       <span id="toast-icon" class="text-xl"></span>
       <p id="toast-message" class="text-sm font-semibold text-slate-800"></p>
     </div>
 
-    <!-- VITRINE -->
+    <!-- VITRINE DE PRODUTOS -->
     <main class="mb-12">
       <div class="flex justify-between items-center mb-6">
-        <h2 class="text-lg font-bold text-marinho flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-rose animate-pulse"></span> Recompensas Disponíveis
+        <h2 class="text-xl font-extrabold text-marinho flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-rose animate-pulse"></span> Recompensas Disponíveis
         </h2>
-        <span class="text-xs bg-marinho/5 text-marinho px-3 py-1.5 rounded-full border border-marinho/10 font-bold font-sans">Estoque Sincronizado</span>
+        <span class="text-xs bg-marinho text-white px-3 py-1.5 rounded-full font-bold">Estoque Sincronizado</span>
       </div>
+      
       <div id="recompensas-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     </main>
   </div>
 
-  <!-- MODAL -->
-  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-marinho/40 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-effect rounded-3xl p-8 max-w-md w-full border border-rose-light/50 transform scale-95 opacity-0 transition-all duration-300" id="modal-content">
+  <!-- MODAL DE CONFIRMAÇÃO DE RESGATE -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-marinho/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-8 max-w-md w-full border-2 border-marinho transform scale-95 opacity-0 transition-all duration-300" id="modal-content">
       <div class="text-center" id="modal-body-wrapper">
         <span class="text-5xl block mb-4">🎁</span>
-        <h3 class="text-xl font-bold text-marinho mb-2">Confirmar Resgate?</h3>
+        <h3 class="text-2xl font-extrabold text-marinho mb-2">Confirmar Resgate?</h3>
         <p class="text-sm text-slate-600 mb-6" id="modal-desc">Você está prestes a resgatar este prêmio.</p>
-        <div class="bg-white/80 p-4 rounded-xl mb-6 border border-marinho/5 shadow-sm">
-          <span class="text-xs text-slate-400 block mb-1">Custo do item</span>
-          <span id="modal-price" class="text-2xl font-black text-rose">--- Arrasas</span>
+        
+        <div class="bg-slate-50 p-4 rounded-2xl mb-6 border-2 border-slate-100">
+          <span class="text-xs text-slate-400 block font-bold uppercase tracking-wider mb-1">Custo do item</span>
+          <span id="modal-price" class="text-3xl font-extrabold text-rose">--- Arrasas</span>
         </div>
+        
         <div class="flex gap-4">
-          <button onclick="closeModal()" class="w-1/2 py-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 font-semibold transition-all">Cancelar</button>
-          <button id="btn-confirm-redeem" class="w-1/2 py-3 rounded-xl gradient-btn font-bold">Resgatar</button>
+          <button onclick="closeModal()" class="w-1/2 py-3 rounded-xl border-2 border-slate-200 hover:bg-slate-50 text-slate-600 font-bold transition-all">Cancelar</button>
+          <button id="btn-confirm-redeem" class="w-1/2 py-3 rounded-xl brand-gradient text-white font-extrabold shadow-md hover:shadow-lg transition-all brand-gradient-hover">Resgatar</button>
         </div>
       </div>
     </div>
@@ -175,7 +165,7 @@
         document.getElementById('petshop-doors').innerHTML = `
           <div class="bg-marinho w-full h-full flex flex-col items-center justify-center p-4 text-center">
             <h2 class="text-2xl font-bold text-rose-light">Acesso restrito ao Profissão Pet Store.</h2>
-            <p class="text-sm text-white/60 mt-1">Nenhum e-mail de login foi identificado.</p>
+            <p class="text-sm text-white/60 mt-1">E-mail de identificação ausente na URL.</p>
           </div>
         `;
       }
@@ -197,7 +187,7 @@
             document.getElementById('petshop-doors').innerHTML = `
               <div class="bg-marinho w-full h-full flex flex-col items-center justify-center p-4 text-center">
                 <h2 class="text-2xl font-bold text-white">Aluna não cadastrada</h2>
-                <p class="text-sm text-rose-light mt-1">Não localizamos seu registro na base do Profissão Pet.</p>
+                <p class="text-sm text-rose-light mt-1">Não localizamos o e-mail na base do Profissão Pet.</p>
               </div>
             `;
           }
@@ -218,14 +208,12 @@
           }));
           renderizarProdutos(catalogoRecompensas);
           
-          // 🚪 Animação de Abertura das Portas do Pet Shop!
+          // Animação de Abertura das Portas do Pet Shop
           document.getElementById('door-left').style.transform = 'translateX(-100%)';
           document.getElementById('door-right').style.transform = 'translateX(100%)';
           
-          // Libera a renderização da loja em segundo plano de forma instantânea
           document.getElementById('main-content-layout').classList.remove('hidden');
           
-          // Remove as portas do DOM após a conclusão da animação
           setTimeout(() => {
             document.getElementById('petshop-doors').classList.add('hidden');
           }, 1000);
@@ -249,22 +237,22 @@
       }
       produtos.forEach(item => {
         const podeComprar = saldoAtual >= item.custo;
-        const btnClasse = podeComprar ? 'gradient-btn hover:scale-[1.01]' : 'bg-slate-100 text-slate-400 cursor-not-allowed';
+        const btnClasse = podeComprar ? 'brand-gradient text-white brand-gradient-hover hover:scale-[1.01]' : 'bg-slate-100 text-slate-400 cursor-not-allowed';
         grid.innerHTML += `
-          <div class="glass-effect rounded-3xl overflow-hidden card-transition flex flex-col justify-between h-full bg-white shadow-sm border border-slate-100">
-            <div class="relative h-48 overflow-hidden bg-slate-50">
+          <div class="store-card rounded-3xl overflow-hidden flex flex-col justify-between h-full bg-white">
+            <div class="relative h-52 overflow-hidden bg-slate-50 border-b-2 border-slate-100">
               <img src="${item.imagem}" alt="${item.titulo}" class="w-full h-full object-cover">
-              <span class="absolute top-3 right-3 bg-white/95 text-marinho text-xs font-bold px-3.5 py-1.5 rounded-full border border-marinho/10 shadow-sm">${item.categoria}</span>
+              <span class="absolute top-3 right-3 bg-marinho text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm">${item.categoria}</span>
             </div>
             <div class="p-6 flex-grow flex flex-col justify-between">
               <div>
-                <h3 class="text-base md:text-lg font-extrabold text-marinho mb-1">${item.titulo}</h3>
-                <p class="text-xs text-slate-500 leading-relaxed mb-4">${item.descricao}</p>
+                <h3 class="text-lg font-extrabold text-marinho mb-1 leading-tight">${item.titulo}</h3>
+                <p class="text-xs text-slate-500 leading-relaxed mb-4">${item.descricao || 'Sem descrição cadastrada.'}</p>
               </div>
               <div class="mt-4">
                 <div class="flex justify-between items-center mb-4">
-                  <span class="text-xs text-slate-400 font-extrabold uppercase tracking-wider">Custo</span>
-                  <span class="text-xl font-black text-rose">${item.custo} <span class="text-xs font-bold">Arrasas</span></span>
+                  <span class="text-xs text-slate-400 font-bold uppercase tracking-wider">Custo</span>
+                  <span class="text-xl font-extrabold text-rose">${item.custo} <span class="text-xs font-bold">Arrasas</span></span>
                 </div>
                 <button onclick="${podeComprar ? `openModal('${item.id}', '${item.titulo}', ${item.custo})` : ''}" class="w-full py-3 rounded-2xl font-bold text-sm transition-all duration-300 ${btnClasse}" ${!podeComprar ? 'disabled' : ''}>
                   ${podeComprar ? 'Resgatar Recompensa' : 'Saldo Insuficiente'}
@@ -277,7 +265,7 @@
 
     function openModal(id, titulo, custo) {
       itemParaResgate = { id, titulo, custo };
-      document.getElementById('modal-desc').innerText = `Confirmar o resgate de "${titulo}"? Seu saldo será atualizado e seu progresso no ranking continuará intacto.`;
+      document.getElementById('modal-desc').innerText = `Confirmar o resgate de "${titulo}"? Seu saldo de Arrasas será atualizado e seu progresso no ranking continuará o mesmo.`;
       document.getElementById('modal-price').innerText = `${custo} Arrasas`;
       document.getElementById('confirm-modal').classList.remove('hidden');
       setTimeout(() => document.getElementById('modal-content').classList.remove('scale-95', 'opacity-0'), 10);
@@ -312,15 +300,14 @@
           renderizarSaldo(saldoAtual, xpTotal);
           renderizarProdutos(catalogoRecompensas);
           
-          // Efeito de celebração visual maravilhoso e limpo de textos de e-mail!
+          // Modal de comemoração clean e inspirador
           document.getElementById('modal-body-wrapper').innerHTML = `
             <span class="text-6xl block mb-4 animate-bounce">✨</span>
-            <h3 class="text-2xl font-black text-marinho mb-2">Parabéns, ${alunaNome}!</h3>
-            <p class="text-sm text-slate-600 px-4 leading-relaxed mb-6 font-medium">Cada conquista sua é o reflexo de todo o seu cuidado e dedicação aos animais. Seu prêmio foi solicitado com sucesso!</p>
-            <div class="text-xs bg-rose/10 text-rose font-bold p-3 rounded-xl border border-rose/25">Continue transformando territórios através do cuidado! 🐾</div>
+            <h3 class="text-3xl font-extrabold text-marinho mb-2">Parabéns, ${alunaNome}!</h3>
+            <p class="text-sm text-slate-600 px-4 leading-relaxed mb-6">Cada conquista sua é o reflexo de todo o seu cuidado e dedicação aos animais.</p>
+            <div class="text-xs bg-rose/10 text-rose font-bold p-4 rounded-2xl border border-rose/25">Continue transformando territórios através do cuidado! 🐾</div>
           `;
           
-          // Fecha o modal e atualiza a página suavemente após 4.5 segundos
           setTimeout(() => {
             closeModal();
             setTimeout(() => { location.reload(); }, 500);
