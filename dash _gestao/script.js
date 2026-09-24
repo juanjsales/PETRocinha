@@ -1122,6 +1122,7 @@ async function saveEventAndAttendance() {
 }
 
 // ── LÓGICA DO MODAL DE PERFIL ────────────────────────────────────────────────
+// ── LÓGICA DO MODAL DE PERFIL ────────────────────────────────────────────────
 function showSocioModal(cpf) {
   const aluna = MEMBROS.find(m => m.cpf === cpf);
   if (!aluna) return;
@@ -1141,16 +1142,18 @@ function showSocioModal(cpf) {
     };
     const endId = 'end-' + Date.now(); 
 
-    // 💡 FORMATADO: Exibição unificada das horas decimais em vez de minutos no modal individual
-    const horasLíquidasAluna = aluna.horasConcluidas ? aluna.horasConcluidas.toFixed(1) + 'h' : '0.0h';
+    // Exibição formatada das horas decimais
+    const horasLiquidasAluna = (typeof aluna.horasConcluidas === 'number' && !isNaN(aluna.horasConcluidas))
+      ? aluna.horasConcluidas.toFixed(1) + 'h' 
+      : '0.0h';
 
     const programDetails = [
       { label: 'E-mail', value: aluna.email },
       { label: 'Telefone (WPP)', value: aluna.wpp },
       { label: 'Medalha Atual', value: aluna.badge },
-      { label: 'Horas Concluídas', value: horasLíquidasAluna },
-      { label: 'Arrasas (AS)', value: aluna.arrasas.toLocaleString('pt-BR') },
-      { label: 'Experiência (XP)', value: aluna.xp.toLocaleString('pt-BR') },
+      { label: 'Horas Concluídas', value: horasLiquidasAluna },
+      { label: 'Arrasas (AS)', value: (aluna.arrasas || 0).toLocaleString('pt-BR') },
+      { label: 'Experiência (XP)', value: (aluna.xp || 0).toLocaleString('pt-BR') },
       { label: 'Tags', value: aluna.tags },
       { label: 'Alertas', value: aluna.alertas },
       { label: 'ID da Aluna', value: aluna.id },
@@ -1162,7 +1165,26 @@ function showSocioModal(cpf) {
 
     const socioDetails = [
       { label: 'Idade', value: aluna.idade ? `${aluna.idade} anos` : 'Não informado' },
-      { label: 'CPF', value: s.cpf }, { label: 'NIS', value: s.nis }, { label: 'Gênero', value: s.genero }, { label: 'Raça/Cor', value: s.raca }, { label: 'Orientação Sexual', value: s.orientacao }, { label: 'Estado Civil', value: s.estadoCivil }, { label: 'Filhos', value: `${s.filhos}${s.quantosFilhos > 0 ? ` (${s.quantosFilhos})` : ''}` }, { label: 'Escolaridade', value: s.escolaridade }, { label: 'Situação Profissional', value: s.situacaoProf }, { label: 'Trabalhando Hoje?', value: s.trabalhando ? 'Sim' : 'Não' }, { label: 'Ocupação', value: s.ocupacao }, { label: 'Renda Familiar', value: s.ganhos }, { label: 'Pessoas no Domicílio', value: s.pessoasDomicilio }, { label: 'Organização Financeira', value: s.orgFinanceira }, { label: 'Renda Extra', value: `${s.rendaExtra}${s.rendaExtraOque ? ` (${s.rendaExtraOque})` : ''}` }, { label: 'Maiores Gastos', value: s.maioresGastos }, { label: 'Interesse no Curso', value: s.interesse }, { label: 'Melhor Horário', value: s.horario }, { label: 'Indicação', value: s.indicacao }, { label: 'Motivação', value: s.motivacao },
+      { label: 'CPF', value: s.cpf },
+      { label: 'NIS', value: s.nis },
+      { label: 'Gênero', value: s.genero },
+      { label: 'Raça/Cor', value: s.raca },
+      { label: 'Orientação Sexual', value: s.orientacao },
+      { label: 'Estado Civil', value: s.estadoCivil },
+      { label: 'Filhos', value: `${s.filhos || 'Não'}${s.quantosFilhos > 0 ? ` (${s.quantosFilhos})` : ''}` },
+      { label: 'Escolaridade', value: s.escolaridade },
+      { label: 'Situação Profissional', value: s.situacaoProf },
+      { label: 'Trabalhando Hoje?', value: s.trabalhando ? 'Sim' : 'Não' },
+      { label: 'Ocupação', value: s.ocupacao },
+      { label: 'Renda Familiar', value: s.ganhos },
+      { label: 'Pessoas no Domicílio', value: s.pessoasDomicilio },
+      { label: 'Organização Financeira', value: s.orgFinanceira },
+      { label: 'Renda Extra', value: `${s.rendaExtra || 'Não'}${s.rendaExtraOque ? ` (${s.rendaExtraOque})` : ''}` },
+      { label: 'Maiores Gastos', value: s.maioresGastos },
+      { label: 'Interesse no Curso', value: s.interesse },
+      { label: 'Melhor Horário', value: s.horario },
+      { label: 'Indicação', value: s.indicacao },
+      { label: 'Motivação', value: s.motivacao },
     ];
 
     const renderGrid = (details) => details.map(d => `
@@ -1174,7 +1196,7 @@ function showSocioModal(cpf) {
 
     body.innerHTML = `
       <div class="modal-profile-header">
-        <img src="${aluna.imgUrl || 'https://raw.githubusercontent.com/juanjsales/PETRocinha/main/assets/pet%20(1).png'}" class="modal-profile-img">
+        <img src="${aluna.imgUrl || 'https://raw.githubusercontent.com/juanjsales/PETRocinha/main/assets/pet%20(1).png'}" class="modal-profile-img" alt="Foto da aluna">
         <div><h3>${aluna.nome}</h3><p>${aluna.email}</p></div>
       </div>
       <h4><i class="fa-solid fa-award"></i> Perfil do Programa</h4>
@@ -1183,38 +1205,45 @@ function showSocioModal(cpf) {
       <h4><i class="fa-solid fa-users"></i> Perfil Socioeconômico</h4>
       <div class="detail-grid">${renderGrid(socioDetails)}</div>`;
 
-    // 💡 LÓGICA DE BUSCA DE ENDEREÇO EM CASCATA (VIA-CEP + NOMINATIM)
+    // 💡 LÓGICA DE BUSCA DE ENDEREÇO EM CASCATA (DICIONÁRIO LOCAL -> VIA-CEP -> NOMINATIM)
     const cepCompleto = aluna.cep || s.cep || s.CEP;
     const elEndereco = document.getElementById(endId);
 
     if (cepCompleto && elEndereco) {
       const cleanCep = String(cepCompleto).replace(/\D/g, '');
       
-      (async () => {
-        try {
-          if (cleanCep.length === 8) {
-            const viaCepRes = await fetch(`https://viacep.com.br/ws/${cleanCep}/json/`);
-            const viaCepData = await viaCepRes.json();
-            if (!viaCepData.erro) {
-              elEndereco.textContent = `${viaCepData.logradouro}, ${viaCepData.bairro} - ${viaCepData.localidade}/${viaCepData.uf}`;
-              return; // Endereço encontrado, encerra a função
+      // 1. Verifica se existe no mapeamento local de CEPs da comunidade (se aplicável)
+      if (typeof MAPEADOS_CEPS_ROCINHA !== 'undefined' && MAPEADOS_CEPS_ROCINHA[cleanCep]) {
+        elEndereco.textContent = MAPEADOS_CEPS_ROCINHA[cleanCep];
+      } else {
+        (async () => {
+          try {
+            if (cleanCep.length === 8) {
+              const viaCepRes = await fetch(`https://viacep.com.br/ws/${cleanCep}/json/`);
+              const viaCepData = await viaCepRes.json();
+              if (!viaCepData.erro) {
+                const logr = viaCepData.logradouro ? `${viaCepData.logradouro}, ` : '';
+                const bairro = viaCepData.bairro ? `${viaCepData.bairro} - ` : '';
+                elEndereco.textContent = `${logr}${bairro}${viaCepData.localidade}/${viaCepData.uf}`;
+                return;
+              }
             }
-          }
-          
-          // Se o ViaCEP falhar ou o CEP for inválido, tenta o Nominatim como fallback
-          const nominatimUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(cepCompleto + ', Rio de Janeiro, Brasil')}&format=json&limit=1&addressdetails=1`;
-          const nominatimRes = await fetch(nominatimUrl);
-          const nominatimData = await nominatimRes.json();
+            
+            // Fallback via Nominatim
+            const nominatimUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(cepCompleto + ', Rio de Janeiro, Brasil')}&format=json&limit=1&addressdetails=1`;
+            const nominatimRes = await fetch(nominatimUrl);
+            const nominatimData = await nominatimRes.json();
 
-          if (nominatimData && nominatimData.length > 0) {
-            elEndereco.textContent = nominatimData[0].display_name.split(',').slice(0, 3).join(',');
-          } else {
-            elEndereco.textContent = 'Endereço não encontrado';
+            if (nominatimData && nominatimData.length > 0) {
+              elEndereco.textContent = nominatimData[0].display_name.split(',').slice(0, 3).join(',');
+            } else {
+              elEndereco.textContent = 'Endereço não encontrado';
+            }
+          } catch (error) {
+            elEndereco.textContent = 'Erro ao buscar endereço';
           }
-        } catch (error) {
-          elEndereco.textContent = 'Erro ao buscar endereço';
-        }
-      })();
+        })();
+      }
     }
   }
   document.getElementById('socio-modal').style.display = 'flex';
@@ -1223,52 +1252,65 @@ function showSocioModal(cpf) {
 // ──💡 ALGORITMO CORE DE CONVERSÃO MATEMÁTICA (SINTONIA FINA) ──────────────────
 function mergeDataSources(socioMap) {
   MEMBROS.forEach(membro => {
-    const dadosSocio = socioMap.get(membro.cpf);
+    // Associação por CPF normalizado
+    const cleanCpf = String(membro.cpf || '').replace(/\D/g, '');
+    const dadosSocio = socioMap.get(membro.cpf) || socioMap.get(cleanCpf);
     if (dadosSocio) membro.dadosSocio = dadosSocio;
 
+    // Cálculo exato da idade
     if (membro.nascimento) {
       const birthDate = new Date(membro.nascimento);
-      const today = new Date();
-      let age = today.getFullYear() - birthDate.getFullYear();
-      const m = today.getMonth() - birthDate.getMonth();
-      if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) age--;
-      membro.idade = age;
+      if (!isNaN(birthDate.getTime())) {
+        const today = new Date();
+        let age = today.getFullYear() - birthDate.getFullYear();
+        const m = today.getMonth() - birthDate.getMonth();
+        if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) age--;
+        membro.idade = age;
+      }
     }
   });
 
-  // 🎯 O MAPA AGORA ARMAZENA CARGA HORÁRIA EM MINUTOS DIRETAMENTE DO SHEETS
-  // 💡 CORREÇÃO: A variável configMap não estava sendo declarada, causando falha no cálculo de horas.
+  // Mapeia configurações de cursos e cargas horárias (tratando strings/números)
   const configMap = new Map(CONFIG.map(item => [
-    item.Codigo, 
-    { minutos: Number(item.Horas) || 0, fase: item['Fase pedagogica'] }
+    String(item.Codigo || '').trim(), 
+    { 
+      minutos: Number(item.Horas || item.Minutos) || 0, 
+      fase: String(item['Fase pedagogica'] || '').trim() 
+    }
   ]));
 
+  // Agrupa os logs de conclusão por e-mail (com tratamento insensitive a maiúsculas)
   const logPorAluna = LOG.reduce((acc, logEntry) => {
-    const email = logEntry.Email;
-    if (email) {
+    const email = String(logEntry.Email || logEntry.email || '').toLowerCase().trim();
+    const codigo = String(logEntry.codigo_evento || logEntry.codigo || logEntry.Codigo || '').trim();
+
+    if (email && codigo) {
       if (!acc[email]) acc[email] = [];
-      acc[email].push(logEntry.codigo_evento); // Armazena os códigos dos eventos/atividades concluídos
+      acc[email].push(codigo);
     }
     return acc;
   }, {});
 
+  // Processa horas concluídas e formandos por aluna
   MEMBROS.forEach(membro => {
-    const alunaLogs = [...new Set(logPorAluna[membro.email] || [])]; // Remove códigos duplicados
+    const emailMembro = String(membro.email || '').toLowerCase().trim();
+    const alunaLogs = [...new Set(logPorAluna[emailMembro] || [])]; // Elimina registos duplicados
     const minutosPorFase = new Map();
     
-    // 🧠 SOMA DOS MINUTOS ACUMULADOS E AGRUPADOS POR FASE:
     const acumuladoMinutos = alunaLogs.reduce((totalMinutos, codigo) => {
       const configItem = configMap.get(codigo);
       if (configItem) {
-        if (configItem.fase) minutosPorFase.set(configItem.fase, (minutosPorFase.get(configItem.fase) || 0) + configItem.minutos);
+        if (configItem.fase) {
+          minutosPorFase.set(configItem.fase, (minutosPorFase.get(configItem.fase) || 0) + configItem.minutos);
+        }
         return totalMinutos + configItem.minutos;
       }
       return totalMinutos;
     }, 0);
     
-    // 🎯 TRANSFORMAÇÃO MATEMÁTICA: Minutos convertidos explicitamente para Horas Decimais Líquidas
+    // Converte os minutos acumulados em horas decimais
     membro.horasConcluidas = acumuladoMinutos / 60; 
-    membro.minutosPorFase = minutosPorFase; // Armazena o mapa de minutos por fase no objeto da aluna
+    membro.minutosPorFase = minutosPorFase;
     membro.formada = alunaLogs.includes('course_completed');
   });
 }
