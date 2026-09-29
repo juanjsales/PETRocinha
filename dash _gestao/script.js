@@ -1,15 +1,15 @@
 // ── CONFIGURAÇÕES ─────────────────────────────────────────────────────────────
 const API_BASE = "https://script.google.com/macros/s/AKfycbz4RQ0OnhomLbHwe1WIpQygtA3obEKbVrVJznOczGETLRLDI3gSLWn8U21I1JCHdo2Z/exec";
 
-const BADGE_LABELS = ['Aprendiz Curiosa 🐾','Mulher de Propósito ✨','Fera da Técnica  🎓','Profissional que Arrasa 💼','Embaixadora Pet Rocinha 👑'];
-const BADGE_COLORS = ['#378add','#1d9e75','#ef9f27','#d4537e', '#8b5cf6'];
-const BADGE_CLASS  = ['b-curiosa','b-proposito','b-tecnica','b-embaixadora', 'b-rainha'];
-const PIE_PALETTE  = ['#378add','#1d9e75','#ef9f27','#d4537e','#8b5cf6','#f97316','#0ea5e9','#a3a3a3'];
+const BADGE_LABELS = ['Aprendiz Curiosa 🐾', 'Mulher de Propósito ✨', 'Fera da Técnica  🎓', 'Profissional que Arrasa 💼', 'Embaixadora Pet Rocinha 👑'];
+const BADGE_COLORS = ['#378add', '#1d9e75', '#ef9f27', '#d4537e', '#8b5cf6'];
+const BADGE_CLASS = ['b-curiosa', 'b-proposito', 'b-tecnica', 'b-embaixadora', 'b-rainha'];
+const PIE_PALETTE = ['#378add', '#1d9e75', '#ef9f27', '#d4537e', '#8b5cf6', '#f97316', '#0ea5e9', '#a3a3a3'];
 
 let MEMBROS = [];
-let SOCIO   = [];
-let CONFIG  = [];
-let LOG     = [];
+let SOCIO = [];
+let CONFIG = [];
+let LOG = [];
 let EVENTOS = [];
 let PRESENCAS = [];
 let isLoadingEventos = false;
@@ -23,24 +23,192 @@ let leafletHeat = null; // Instância da camada de calor Leaflet
 let leafletMarkers = null; // Instância para armazenar os marcadores (bolinhas) das alunas
 let leafletTileLayer = null; // Instância da camada de fundo do mapa
 
+// ── DICIONÁRIO OFICIAL DE LOGRADOUROS DA ROCINHA POR CEP ─────────────────
+const MAPEADOS_CEPS_ROCINHA = {
+  '22451450': 'Rua 1, Rocinha - Rio de Janeiro/RJ',
+  '22451455': 'Rua 1, Rocinha - Rio de Janeiro/RJ',
+  '22451400': 'Rua 2 (Vila 99, Beco da Casa Branca), Rocinha - Rio de Janeiro/RJ',
+  '22451570': 'Rua 3, Rocinha - Rio de Janeiro/RJ',
+  '22451500': 'Rua 4, Rocinha - Rio de Janeiro/RJ',
+  '22451600': 'Rua da Raia / Travessa Campo, Rocinha - Rio de Janeiro/RJ',
+  '22451730': 'Rua da Ladeira / Travessa Palmeiras (Cachopa), Rocinha - Rio de Janeiro/RJ',
+  '22451268': 'Rua José Inácio (Laboriaux), Rocinha - Rio de Janeiro/RJ',
+  '22451267': 'Rua Maria do Carmo Soares do Nascimento (Laboriaux), Rocinha - Rio de Janeiro/RJ',
+  '22451362': 'Rua São João / Travessa Mesopotamia (Laboriaux), Rocinha - Rio de Janeiro/RJ',
+  '22451366': 'Travessa Vila Verde (Laboriaux), Rocinha - Rio de Janeiro/RJ',
+  '22451560': 'Travessa Samaritana, Rocinha - Rio de Janeiro/RJ',
+  '22451490': 'Travessa Palmas do Bairro Barcelos, Rocinha - Rio de Janeiro/RJ',
+  '22451390': 'Travessa Kátia, Rocinha - Rio de Janeiro/RJ',
+  '22451620': 'Travessa Gregório, Rocinha - Rio de Janeiro/RJ',
+  '22451545': 'Travessa Silva, Rocinha - Rio de Janeiro/RJ',
+  '22451460': 'Travessa Liberdade, Rocinha - Rio de Janeiro/RJ',
+  '22451690': 'Travessa Jordão (Paula Brito), Rocinha - Rio de Janeiro/RJ',
+  '22451365': 'Travessa Esperança da Rocinha (Roupa Suja) / Escada Barcelos, Rocinha - Rio de Janeiro/RJ',
+  '22451410': 'Travessa Flores do Bairro Barcelos, Rocinha - Rio de Janeiro/RJ',
+  '22451590': 'Travessa Luz do Bairro Barcelos, Rocinha - Rio de Janeiro/RJ',
+  '22451530': 'Travessa União do Bairro Barcelos, Rocinha - Rio de Janeiro/RJ',
+  '22451660': 'Travessa Campos (Paula Brito), Rocinha - Rio de Janeiro/RJ',
+  '22451670': 'Travessa Galiléia (Paula Brito), Rocinha - Rio de Janeiro/RJ',
+  '22451650': 'Paula Brito / Travessa Souza, Rocinha - Rio de Janeiro/RJ',
+  '22451710': 'Travessa Primavera (Paula Brito / Cachopa), Rocinha - Rio de Janeiro/RJ',
+  '22451680': 'Travessa Gomes (Paula Brito), Rocinha - Rio de Janeiro/RJ',
+  '22451700': 'Travessa Leblon (Cachopa), Rocinha - Rio de Janeiro/RJ',
+  '22451370': 'Travessa Alegria (Roupa Suja), Rocinha - Rio de Janeiro/RJ',
+  '22451340': 'Largo do Boiadeiro da Rocinha, Rocinha - Rio de Janeiro/RJ',
+  '22451350': 'Caminho do Boiadeiro, Rocinha - Rio de Janeiro/RJ',
+  '22451375': 'Valão, Rocinha - Rio de Janeiro/RJ',
+  '22451540': 'Via Ápia da Rocinha, Rocinha - Rio de Janeiro/RJ',
+  '22451550': 'Cachopa, Rocinha - Rio de Janeiro/RJ',
+  '22451367': 'Travessa Jaime Ramos (Laboriaux), Rocinha - Rio de Janeiro/RJ',
+  '22451445': 'Fundação, Rocinha - Rio de Janeiro/RJ',
+  '22451264': 'Estrada da Gávea 428 (Entrada da Paula Brito), Rocinha - Rio de Janeiro/RJ',
+  '22451395': 'Rua Servidão Leste, Rocinha - Rio de Janeiro/RJ',
+  '22451720': 'Travessa Saron (Paula Brito), Rocinha - Rio de Janeiro/RJ',
+  '22451510': 'Travessa Roma do Bairro Barcelos, Rocinha - Rio de Janeiro/RJ',
+  '22610002': 'Trampolim (Estrada da Gávea 558), São Conrado / Rocinha - Rio de Janeiro/RJ',
+  '22451480': 'Travessa Oliveira, Rocinha - Rio de Janeiro/RJ',
+  '22451330': 'Dioneia, Rocinha - Rio de Janeiro/RJ',
+  '22451364': 'Travessa Valdir Guimarães da Silva, Rocinha - Rio de Janeiro/RJ',
+  '22451535': 'Travessa Noel Crispiniano Teixeira, Rocinha - Rio de Janeiro/RJ',
+  '22451585': 'Travessa Francisco Gonçalves Marinho (Cicão), Rocinha - Rio de Janeiro/RJ',
+  '22451640': 'Travessa Betânia (Paula Brito), Rocinha - Rio de Janeiro/RJ',
+  '22451355': 'Travessa Geisa Firmo Gonçalves (Rua 1), Rocinha - Rio de Janeiro/RJ',
+  '22451265': 'Estrada da Gávea 306 (Portão Vermelho), Rocinha - Rio de Janeiro/RJ'
+};
+
+// ── AUTORIZAÇÃO DAS CONFIGURAÇÕES (SOMENTE PIN) ───────────────────────────
+function getSavedAdminPin() {
+  try {
+    return sessionStorage.getItem('adminPin') ||
+      localStorage.getItem('adminPin') || '';
+  } catch (e) {
+    return '';
+  }
+}
+
+function openConfigPinModal() {
+  let overlay = document.getElementById('config-pin-overlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'config-pin-overlay';
+    overlay.style.cssText = `
+      position:fixed; inset:0; z-index:99999;
+      display:flex; align-items:center; justify-content:center;
+      padding:20px; background:rgba(3,18,32,.72);
+      backdrop-filter:blur(8px);
+    `;
+    overlay.innerHTML = `
+      <div style="width:min(92vw,380px);background:#fff;border-radius:18px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.28);">
+        <div style="font-size:18px;font-weight:700;color:#003366;margin-bottom:6px;">Configurações</div>
+        <div style="font-size:13px;color:#667085;margin-bottom:18px;">Digite o PIN de administrador para acessar esta área.</div>
+        <input id="config-pin-input" type="password" inputmode="numeric" autocomplete="off"
+          maxlength="12" placeholder="PIN"
+          style="width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid #d0d5dd;border-radius:10px;font-size:18px;text-align:center;letter-spacing:4px;">
+        <div id="config-pin-error" style="display:none;color:#c62828;font-size:12px;margin-top:8px;">PIN incorreto.</div>
+        <div style="display:flex;gap:10px;margin-top:18px;">
+          <button type="button" id="config-pin-cancel" class="btn btn-outline" style="flex:1;">Cancelar</button>
+          <button type="button" id="config-pin-submit" class="btn btn-primary" style="flex:1;">Entrar</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+
+    const input = overlay.querySelector('#config-pin-input');
+    const submit = overlay.querySelector('#config-pin-submit');
+    const cancel = overlay.querySelector('#config-pin-cancel');
+
+    const close = () => overlay.remove();
+
+    cancel.onclick = close;
+    submit.onclick = () => validateConfigPin(input.value.trim(), overlay);
+    input.onkeydown = e => {
+      if (e.key === 'Enter') validateConfigPin(input.value.trim(), overlay);
+      if (e.key === 'Escape') close();
+    };
+    setTimeout(() => input.focus(), 80);
+  } else {
+    overlay.style.display = 'flex';
+    const input = overlay.querySelector('#config-pin-input');
+    if (input) setTimeout(() => input.focus(), 80);
+  }
+}
+
+function validateConfigPin(pin, overlay) {
+  if (!pin) return;
+
+  const btn = overlay.querySelector('#config-pin-submit');
+  const error = overlay.querySelector('#config-pin-error');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Validando...';
+  }
+  if (error) error.style.display = 'none';
+
+  const callbackName = 'validarConfigPin_' + Date.now();
+  window[callbackName] = function (dados) {
+    try {
+      if (dados && !dados.erro) {
+        try {
+          sessionStorage.setItem('adminPin', pin);
+          sessionStorage.setItem('adminAuthorized', 'true');
+          localStorage.setItem('adminPin', pin);
+        } catch (e) { }
+
+        overlay.remove();
+        const configNav = [...document.querySelectorAll('.nav-item')].find(n =>
+          (n.getAttribute('onclick') || '').includes("'config'")
+        );
+        switchPanel('config', configNav || null);
+      } else {
+        if (error) {
+          error.textContent = (dados && dados.erro) ? dados.erro : 'PIN incorreto.';
+          error.style.display = 'block';
+        }
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Entrar';
+        }
+      }
+    } finally {
+      try { delete window[callbackName]; } catch (e) { }
+      const scripts = document.querySelectorAll('.config-pin-jsonp');
+      scripts.forEach(s => s.remove());
+    }
+  };
+
+  const s = document.createElement('script');
+  s.className = 'config-pin-jsonp';
+  s.src = `${API_BASE}?callback=${callbackName}&endpoint=validarPin&pin=${encodeURIComponent(pin)}&_=${Date.now()}`;
+  s.onerror = function () {
+    if (error) {
+      error.textContent = 'Não foi possível validar o PIN. Verifique a conexão.';
+      error.style.display = 'block';
+    }
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Entrar';
+    }
+    try { delete window[callbackName]; } catch (e) { }
+    s.remove();
+  };
+  document.body.appendChild(s);
+}
+
 // ── NAVEGAÇÃO ─────────────────────────────────────────────────────────
 function switchPanel(id, el) {
   if (id === 'config') {
-    let isAuthorized = sessionStorage.getItem('adminAuthorized');
-    
-    // Tenta ler o e-mail da URL (caso o Circle.so passe o e-mail como parâmetro no Iframe)
-    const urlParams = new URLSearchParams(window.location.search);
-    const urlEmail = urlParams.get('email');
-    
-    // MELHORIA: .trim() para remover espaços e tratamento seguro para evitar erros caso urlEmail venha nulo
-    if (urlEmail && urlEmail.trim().toLowerCase() === "profissaopet@j3lab.com.br") {
-      isAuthorized = 'true';
-      sessionStorage.setItem('adminAuthorized', 'true');
-    }
+    const isAuthorized = (() => {
+      try {
+        return sessionStorage.getItem('adminAuthorized') === 'true' ||
+          !!sessionStorage.getItem('adminPin') ||
+          !!localStorage.getItem('adminPin');
+      } catch (e) {
+        return false;
+      }
+    })();
 
     if (!isAuthorized) {
-      alert("Acesso negado. Esta área é restrita para profissaopet@j3lab.com.br");
-      return; // Interrompe a função e bloqueia a navegação
+      openConfigPinModal();
+      return;
     }
   }
 
@@ -120,7 +288,7 @@ function executePdfExport() {
   closePdfOptionsModal();
 
   const selectedPanelIds = Array.from(document.querySelectorAll('#pdf-options-list input:checked'))
-                                .map(input => input.getAttribute('data-panel-id'));
+    .map(input => input.getAttribute('data-panel-id'));
 
   if (selectedPanelIds.length === 0) {
     alert('Por favor, selecione ao menos uma seção para exportar.');
@@ -137,84 +305,84 @@ function executePdfExport() {
   });
 
   setTimeout(() => {
-      const today = new Date();
-      const yyyy = today.getFullYear();
-      const mm = String(today.getMonth() + 1).padStart(2, '0');
-      const dd = String(today.getDate()).padStart(2, '0');
-      const formattedDate = `${yyyy}-${mm}-${dd}`;
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    const formattedDate = `${yyyy}-${mm}-${dd}`;
 
-      const opt = {
-          margin:       [15, 12, 15, 12],
-          filename:     `relatorio-profissao-pet-rocinha-${formattedDate}.pdf`,
-          image:        { type: 'jpeg', quality: 0.98 },
-          html2canvas:  { scale: 2, useCORS: true, logging: false },
-          jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
-          pagebreak:    { mode: ['avoid-all', 'css'] }
-      };
+    const opt = {
+      margin: [15, 12, 15, 12],
+      filename: `relatorio-profissao-pet-rocinha-${formattedDate}.pdf`,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true, logging: false },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['avoid-all', 'css'] }
+    };
 
-      const elementToPrint = mainElement.cloneNode(true);
-      elementToPrint.querySelectorAll('.btn, .filter-sel, .modal-backdrop, .menu-toggle').forEach(el => el.remove());
+    const elementToPrint = mainElement.cloneNode(true);
+    elementToPrint.querySelectorAll('.btn, .filter-sel, .modal-backdrop, .menu-toggle').forEach(el => el.remove());
 
-      elementToPrint.style.margin = '0';
-      elementToPrint.style.padding = '0';
-      elementToPrint.style.width = '100%';
-      elementToPrint.style.maxWidth = '100%';
+    elementToPrint.style.margin = '0';
+    elementToPrint.style.padding = '0';
+    elementToPrint.style.width = '100%';
+    elementToPrint.style.maxWidth = '100%';
 
-      elementToPrint.querySelectorAll('.metrics-grid, .socio-metrics, .charts-2col, .charts-3col').forEach(grid => {
-          grid.style.display = 'block';
-          grid.style.width = '100%';
+    elementToPrint.querySelectorAll('.metrics-grid, .socio-metrics, .charts-2col, .charts-3col').forEach(grid => {
+      grid.style.display = 'block';
+      grid.style.width = '100%';
+    });
+
+    elementToPrint.querySelectorAll('.chart-card, .table-card, .mcard, .event-card').forEach(card => {
+      card.style.display = 'block';
+      card.style.width = '100%';
+      card.style.marginBottom = '20px';
+      card.style.pageBreakInside = 'avoid';
+      card.style.breakInside = 'avoid';
+      card.style.boxShadow = 'none';
+      card.style.transform = 'none';
+    });
+
+    const originalCanvases = mainElement.querySelectorAll('canvas');
+    const clonedCanvases = elementToPrint.querySelectorAll('canvas');
+
+    originalCanvases.forEach((canvas, index) => {
+      if (clonedCanvases[index]) {
+        const dataURL = canvas.toDataURL('image/png');
+        const img = document.createElement('img');
+        img.src = dataURL;
+        img.style.width = '100%';
+        img.style.height = 'auto';
+        img.style.display = 'block';
+        img.style.margin = '0 auto';
+        img.style.pageBreakInside = 'avoid';
+        img.style.breakInside = 'avoid';
+
+        const parentContainer = clonedCanvases[index].parentNode;
+        if (parentContainer) {
+          parentContainer.style.display = 'block';
+          parentContainer.style.position = 'relative';
+          parentContainer.style.overflow = 'hidden';
+          parentContainer.style.height = 'auto';
+          parentContainer.style.width = '100%';
+          parentContainer.replaceChild(img, clonedCanvases[index]);
+        }
+      }
+    });
+
+    elementToPrint.querySelectorAll('.chart-card').forEach(card => {
+      card.style.setProperty('position', 'relative', 'important');
+      card.style.setProperty('overflow', 'hidden', 'important');
+      card.style.setProperty('height', 'auto', 'important');
+    });
+
+    html2pdf().from(elementToPrint).set(opt).save().then(() => {
+      document.title = originalTitle;
+      Chart.defaults.animation = true;
+      document.querySelectorAll('.panel').forEach(p => {
+        p.style.display = (p.id === activePanelId) ? 'block' : 'none';
       });
-
-      elementToPrint.querySelectorAll('.chart-card, .table-card, .mcard, .event-card').forEach(card => {
-          card.style.display = 'block';
-          card.style.width = '100%';
-          card.style.marginBottom = '20px';
-          card.style.pageBreakInside = 'avoid';
-          card.style.breakInside = 'avoid';
-          card.style.boxShadow = 'none';
-          card.style.transform = 'none';
-      });
-
-      const originalCanvases = mainElement.querySelectorAll('canvas');
-      const clonedCanvases = elementToPrint.querySelectorAll('canvas');
-      
-      originalCanvases.forEach((canvas, index) => {
-          if (clonedCanvases[index]) {
-              const dataURL = canvas.toDataURL('image/png');
-              const img = document.createElement('img');
-              img.src = dataURL; 
-              img.style.width = '100%'; 
-              img.style.height = 'auto';
-              img.style.display = 'block';
-              img.style.margin = '0 auto';
-              img.style.pageBreakInside = 'avoid';
-              img.style.breakInside = 'avoid';
-              
-              const parentContainer = clonedCanvases[index].parentNode;
-              if (parentContainer) {
-                  parentContainer.style.display = 'block';
-                  parentContainer.style.position = 'relative';
-                  parentContainer.style.overflow = 'hidden';
-                  parentContainer.style.height = 'auto';
-                  parentContainer.style.width = '100%';
-                  parentContainer.replaceChild(img, clonedCanvases[index]);
-              }
-          }
-      });
-
-      elementToPrint.querySelectorAll('.chart-card').forEach(card => {
-          card.style.setProperty('position', 'relative', 'important');
-          card.style.setProperty('overflow', 'hidden', 'important');
-          card.style.setProperty('height', 'auto', 'important');
-      });
-
-      html2pdf().from(elementToPrint).set(opt).save().then(() => {
-          document.title = originalTitle;
-          Chart.defaults.animation = true;
-          document.querySelectorAll('.panel').forEach(p => {
-              p.style.display = (p.id === activePanelId) ? 'block' : 'none';
-          });
-      });
+    });
   }, 150);
 }
 
@@ -347,7 +515,7 @@ function initLeafletMap() {
   MEMBROS.forEach(m => {
     const lat = m.lat || (m.dadosSocio && m.dadosSocio.lat);
     const lng = m.lng || (m.dadosSocio && m.dadosSocio.lng);
-    
+
     if (lat && lng) {
       const pLat = parseFloat(lat);
       const pLng = parseFloat(lng);
@@ -365,7 +533,12 @@ function initLeafletMap() {
         fillOpacity: 0.85
       });
 
-      circle.bindTooltip(`<b>${m.nome}</b><br><span style="font-size:11px">${m.badge || 'Sem medalha'}</span>`, { direction: 'top' });
+      const mCep = m.cep || (m.dadosSocio && m.dadosSocio.cep) || '';
+      const cleanCepStr = String(mCep).replace(/\D/g, '');
+      const fmtCep = cleanCepStr.length === 8 ? cleanCepStr.replace(/(\d{5})(\d{3})/, '$1-$2') : mCep;
+      const cepInfo = fmtCep ? `<br><span style="font-size:10px; opacity:0.9;">📍 CEP: ${fmtCep}</span>` : '';
+
+      circle.bindTooltip(`<b>${m.nome}</b><br><span style="font-size:11px">${m.badge || 'Sem medalha'}</span>${cepInfo}`, { direction: 'top' });
       if (m.cpf) {
         circle.on('click', () => showSocioModal(m.cpf));
       }
@@ -382,10 +555,10 @@ function initLeafletMap() {
 
   if (heatData.length > 0 && typeof L.heatLayer !== 'undefined') {
     leafletHeat = L.heatLayer(heatData, {
-      radius: 25, 
-      blur: 20, 
+      radius: 25,
+      blur: 20,
       maxZoom: 17,
-      gradient: {0.3: '#0ea5e9', 0.5: '#10b981', 0.7: '#eab308', 1.0: '#ef4444'}
+      gradient: { 0.3: '#0ea5e9', 0.5: '#10b981', 0.7: '#eab308', 1.0: '#ef4444' }
     });
     if (showHeat) leafletHeat.addTo(leafletMap);
   }
@@ -417,7 +590,7 @@ function changeLeafletStyle() {
   if (!leafletTileLayer) return;
   const styleSelect = document.getElementById('ctrl-leaflet-style');
   if (!styleSelect) return;
-  
+
   const style = styleSelect.value;
   const tileUrls = {
     'standard': 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
@@ -431,11 +604,60 @@ function changeLeafletStyle() {
 function obterCoordenadasLocais(query, cep) {
   const q = String(query || '').toLowerCase();
   const c = String(cep || '').replace(/\D/g, '');
-  
-  // Jitter para evitar que marcadores fiquem empilhados no mesmo pixel
-  const jitter = () => (Math.random() - 0.5) * 0.006;
 
-  // 1. Mapeamento por Prefixo de CEP
+  // Jitter reduzido para posicionar marcadores de micro-regiões sem empilhar (±0.0025 graus ~ 250m)
+  const jitter = () => (Math.random() - 0.5) * 0.0025;
+
+  // ── 1. DICIONÁRIO DE MICRO-REGIÕES DA ROCINHA POR CEP EXATO OU NOME DE RUA/BECO ──
+
+  // 1.1 Laboriaux (Topo da Rocinha - Alta Altitude)
+  const cepsLaboriaux = ['22451268', '22451267', '22451362', '22451366', '22451367'];
+  if (cepsLaboriaux.includes(c) || q.includes('laboriaux') || q.includes('josé inácio') || q.includes('jose inacio') || q.includes('maria do carmo') || q.includes('vila verde') || q.includes('jaime ramos') || q.includes('são joão') || q.includes('mesopotamia')) {
+    return { lat: -22.9835 + jitter(), lng: -43.2540 + jitter() };
+  }
+
+  // 1.2 Boiadeiro, Via Ápia, Valão, Fundação (Parte Baixa / Comercial / Entrada principal)
+  const cepsBoiadeiro = ['22451340', '22451350', '22451375', '22451540', '22451445'];
+  if (cepsBoiadeiro.includes(c) || q.includes('boiadeiro') || q.includes('via ápia') || q.includes('via apia') || q.includes('valão') || q.includes('valao') || q.includes('fundação') || q.includes('fundacao')) {
+    return { lat: -22.9890 + jitter(), lng: -43.2445 + jitter() };
+  }
+
+  // 1.3 Paula Brito & Arredores
+  const cepsPaulaBrito = ['22451650', '22451660', '22451670', '22451680', '22451690', '22451710', '22451720', '22451640', '22451264'];
+  if (cepsPaulaBrito.includes(c) || q.includes('paula brito') || q.includes('saron') || q.includes('galiléia') || q.includes('galileia') || q.includes('gomes') || q.includes('jordão') || q.includes('jordao') || q.includes('betânia') || q.includes('betania')) {
+    return { lat: -22.9862 + jitter(), lng: -43.2508 + jitter() };
+  }
+
+  // 1.4 Roupa Suja & Bairro Barcelos
+  const cepsBarcelos = ['22451365', '22451370', '22451490', '22451410', '22451590', '22451530', '22451510', '22451390'];
+  if (cepsBarcelos.includes(c) || q.includes('roupa suja') || q.includes('barcelos') || q.includes('esperança') || q.includes('esperanca') || q.includes('alegria') || q.includes('katia') || q.includes('kátia') || q.includes('roma')) {
+    return { lat: -22.9872 + jitter(), lng: -43.2468 + jitter() };
+  }
+
+  // 1.5 Cachopa, Ladeira, Raia, Palmeiras
+  const cepsCachopa = ['22451550', '22451700', '22451730', '22451600', '22451620'];
+  if (cepsCachopa.includes(c) || q.includes('cachopa') || q.includes('radeira') || q.includes('ladeira') || q.includes('raia') || q.includes('gregório') || q.includes('gregorio')) {
+    return { lat: -22.9852 + jitter(), lng: -43.2488 + jitter() };
+  }
+
+  // 1.6 Dionéia, Portão Vermelho
+  const cepsDioneia = ['22451330', '22451265'];
+  if (cepsDioneia.includes(c) || q.includes('dioneia') || q.includes('dionéia') || q.includes('portão vermelho') || q.includes('portao vermelho')) {
+    return { lat: -22.9898 + jitter(), lng: -43.2478 + jitter() };
+  }
+
+  // 1.7 Ruas Nomenclaturadas (Rua 1, 2, 3, 4, Casa Branca, Vila 99)
+  const cepsRuas = ['22451450', '22451455', '22451400', '22451570', '22451500', '22451355', '22451480', '22451535', '22451585', '22451545', '22451460', '22451395'];
+  if (cepsRuas.includes(c) || q.includes('rua 1') || q.includes('rua 2') || q.includes('rua 3') || q.includes('rua 4') || q.includes('casa branca') || q.includes('vila 99') || q.includes('geisa firmo')) {
+    return { lat: -22.9880 + jitter(), lng: -43.2488 + jitter() };
+  }
+
+  // 1.8 Trampolim
+  if (c === '22610002' || q.includes('trampolim')) {
+    return { lat: -22.9912 + jitter(), lng: -43.2562 + jitter() };
+  }
+
+  // ── 2. GENERALIZAÇÃO POR PREFIXO DE CEP ──
   if (c.startsWith('22451') || c.startsWith('22450')) {
     return { lat: -22.9886 + jitter(), lng: -43.2486 + jitter() };
   }
@@ -455,7 +677,7 @@ function obterCoordenadasLocais(query, cep) {
     return { lat: -22.8682 + jitter(), lng: -43.5132 + jitter() };
   }
 
-  // 2. Mapeamento por Termos do Endereço
+  // ── 3. MAPEAMENTO POR OUTROS TERMOS DE ENDEREÇO ──
   if (q.includes('rocinha') || q.includes('esperança') || q.includes('silvia') || q.includes('zacarias')) {
     return { lat: -22.9886 + jitter(), lng: -43.2486 + jitter() };
   }
@@ -465,7 +687,7 @@ function obterCoordenadasLocais(query, cep) {
   if (q.includes('são conrado') || q.includes('sao conrado')) {
     return { lat: -22.9922 + jitter(), lng: -43.2626 + jitter() };
   }
-  if (q.includes('gávea') || q.includes('gavea') || q.includes('dioneia')) {
+  if (q.includes('gávea') || q.includes('gavea')) {
     return { lat: -22.9765 + jitter(), lng: -43.2282 + jitter() };
   }
   if (q.includes('meriti') || q.includes('jurujuba') || q.includes('valdir moreira')) {
@@ -504,7 +726,7 @@ async function geocodeSocioDataBackground() {
       if (!cepStr) continue;
 
       const cleanCep = String(cepStr).replace(/\D/g, '');
-      const cacheKey = `geo_v2_${cleanCep}`;
+      const cacheKey = `geo_v3_${cleanCep}`;
 
       // 1. Tenta Cache LocalStorage
       const cached = localStorage.getItem(cacheKey);
@@ -515,7 +737,7 @@ async function geocodeSocioDataBackground() {
           m.lng = parsed.lon;
           updated = true;
           continue;
-        } catch (e) {}
+        } catch (e) { }
       }
 
       // 2. Tenta Geocodificação Local Inteligente (Sem requisições de rede)
@@ -523,7 +745,7 @@ async function geocodeSocioDataBackground() {
       if (m.dadosSocio && m.dadosSocio.logradouro) {
         addressQuery = `${m.dadosSocio.logradouro}, ${m.dadosSocio.bairro || ''}, Rio de Janeiro, Brasil`;
       }
-      
+
       const coordLocal = obterCoordenadasLocais(addressQuery, cleanCep);
       if (coordLocal) {
         m.lat = coordLocal.lat;
@@ -550,12 +772,12 @@ async function geocodeSocioDataBackground() {
 
           const nominatimUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(addressQuery)}&format=json&limit=1&email=profissaopet@j3lab.com.br`;
           const response = await fetch(nominatimUrl);
-          
+
           if (response.status === 429) {
             nominatimBlocked = true;
             throw new Error('429 Too Many Requests');
           }
-          
+
           const data = await response.json();
           if (data && data.length > 0) {
             m.lat = parseFloat(data[0].lat);
@@ -706,7 +928,7 @@ function initSocioCharts() {
   const comFilhos = s.filter(r => r.filhos === 'Sim').length;
   const comTrabalho = s.filter(r => r.trabalhando).length;
   const baixaRenda = s.filter(r => r.ganhos && (r.ganhos.includes('500') || r.ganhos.includes('1.413') || r.ganhos.includes('1413'))).length;
-  
+
   document.getElementById('s-filhos').textContent = comFilhos + (s.length ? ` (${Math.round(comFilhos / s.length * 100)}%)` : '');
   document.getElementById('s-trabalho').textContent = comTrabalho + (s.length ? ` (${Math.round(comTrabalho / s.length * 100)}%)` : '');
   document.getElementById('s-baixa-renda').textContent = baixaRenda + (s.length ? ` (${Math.round(baixaRenda / s.length * 100)}%)` : '');
@@ -754,7 +976,7 @@ function initImpactoCharts() {
   const totalMinutosCurso = CONFIG
     // CORREÇÃO: Soma as horas de TODAS as atividades, não apenas 'Curso', para um cálculo abrangente.
     .reduce((sum, item) => sum + (Number(item.Horas) || 0), 0);
-  
+
   const totalHorasLíquidasCurso = totalMinutosCurso / 60; // 🎯 Converte a base de minutos da configuração
   const valorEducacao = totalHorasLíquidasCurso * MEMBROS.length * VALOR_HORA_AULA_SOCIAL;
   document.getElementById('sroi-valor-educacao').textContent = valorEducacao.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -839,7 +1061,7 @@ function populateConfigFilter() {
 function renderConfigTabela() {
   const tbody = document.getElementById('tbody-config');
   const filterValue = document.getElementById('filter-config-tipo').value;
-  
+
   // FILTRADO: Esconde configurações de segurança da tabela de cursos
   const filteredConfig = CONFIG.filter(c => c.Codigo !== "ADMIN_EMAILS" && c.Codigo !== "ADMIN_PIN" && (!filterValue || c.Tipo === filterValue));
 
@@ -877,7 +1099,7 @@ function renderTabela() {
   tbody.innerHTML = lista.map(m => {
     const badgeIdx = BADGE_LABELS.indexOf(m.badge);
     const bClass = badgeIdx >= 0 ? BADGE_CLASS[badgeIdx] : 'b-curiosa';
-    
+
     // 💡 FORMATADO: Exibe com precisão matemática em formato de horas decimais líquidas (Ex: 1.5h em vez de 90h)
     const horasExibidas = m.horasConcluidas ? m.horasConcluidas.toFixed(1) : '0.0';
 
@@ -903,17 +1125,17 @@ function renderEventos() {
   if (isLoadingEventos) return;
   const container = document.getElementById('events-container');
   if (!container) return;
-  
+
   if (!EVENTOS || EVENTOS.length === 0) {
     container.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;"><i class="fa-solid fa-list-check"></i>Nenhuma presença registrada ainda.</div>`;
     return;
   }
-  
+
   container.innerHTML = EVENTOS.map(ev => {
     const dateObj = new Date(ev.date);
-    const dateStr = dateObj.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute:'2-digit' });
+    const dateStr = dateObj.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
     const count = (ev.presentes || []).length;
-    
+
     const avaliacoes = (ev.presentes || []).filter(p => p.Classificacao);
     const media = avaliacoes.length ? (avaliacoes.reduce((acc, curr) => acc + Number(curr.Classificacao), 0) / avaliacoes.length).toFixed(1) : '-';
     const conteudos = avaliacoes.map(p => Number(p.Conteudo)).filter(n => !isNaN(n) && n > 0);
@@ -959,11 +1181,11 @@ function loadEventosData() {
   isLoadingEventos = true;
   const container = document.getElementById('events-container');
   if (container) container.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;"><i class="fa-solid fa-spinner fa-spin"></i> Baixando presenças da planilha...</div>`;
-  
+
   const s1 = document.createElement('script');
   s1.src = `${API_BASE}?callback=processarEventos&endpoint=presencas`;
   s1.className = 'jsonp-script-eventos';
-  s1.onerror = function() {
+  s1.onerror = function () {
     isLoadingEventos = false;
     if (container) container.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1; color: var(--pink);"><i class="fa-solid fa-triangle-exclamation"></i> Erro ao carregar eventos.</div>`;
   };
@@ -976,19 +1198,19 @@ function agruparPresencasEmEventos() {
     const eventoNome = p.Evento || "Evento não identificado";
     if (!presencasPorEvento[eventoNome]) presencasPorEvento[eventoNome] = [];
     presencasPorEvento[eventoNome].push({
-      Data_do_registro: p['Data do registro'] || p.Data_do_registro, 
-      Evento: p.Evento, 
-      Nome: p.Nome || p.nome, 
+      Data_do_registro: p['Data do registro'] || p.Data_do_registro,
+      Evento: p.Evento,
+      Nome: p.Nome || p.nome,
       Email: p.Email || p.email,
-      CPF: p.CPF || p.cpf, 
-      Celular: p.Celular || p.celular || p.wpp, 
-      Localidade: p.Localidade || p.localidade || p.cep, 
-      Perfil: p.Perfil || p.perfil || p.badge, 
-      Classificacao: p['Classificação'] || p.Classificacao, 
-      Comentario_Geral: p['Comentario Geral'] || p.Comentario_Geral, 
+      CPF: p.CPF || p.cpf,
+      Celular: p.Celular || p.celular || p.wpp,
+      Localidade: p.Localidade || p.localidade || p.cep,
+      Perfil: p.Perfil || p.perfil || p.badge,
+      Classificacao: p['Classificação'] || p.Classificacao,
+      Comentario_Geral: p['Comentario Geral'] || p.Comentario_Geral,
       Conteudo: p.Conteudo,
-      Comentario_conteudo: p['Comentario conteudo'] || p.Comentario_conteudo, 
-      Estrutura: p.Estrutura, 
+      Comentario_conteudo: p['Comentario conteudo'] || p.Comentario_conteudo,
+      Estrutura: p.Estrutura,
       Comentario_estrutura: p['Comentario estrutura'] || p.Comentario_estrutura,
       cpf: p.CPF || p.cpf
     });
@@ -1016,7 +1238,7 @@ function openAttendanceModal(eventId) {
   currentEventId = eventId;
   const ev = EVENTOS.find(e => e.id === eventId);
   if (!ev) return;
-  
+
   document.getElementById('attendance-modal-title').textContent = `Presença: ${ev.title}`;
   document.getElementById('event-title-input').value = ev.title || '';
 
@@ -1101,7 +1323,7 @@ async function saveEventAndAttendance() {
       let pin = "";
       try {
         pin = sessionStorage.getItem('adminPin') || "";
-      } catch (e) {}
+      } catch (e) { }
 
       await fetch(API_BASE, {
         method: 'POST',
@@ -1110,7 +1332,7 @@ async function saveEventAndAttendance() {
       });
       novasPresencas.forEach(p => delete p.novo);
     }
-    renderEventos(); 
+    renderEventos();
     alert('Alterações salvas com sucesso!');
     closeAttendanceModal();
   } catch (error) {
@@ -1121,7 +1343,6 @@ async function saveEventAndAttendance() {
   }
 }
 
-// ── LÓGICA DO MODAL DE PERFIL ────────────────────────────────────────────────
 // ── LÓGICA DO MODAL DE PERFIL ────────────────────────────────────────────────
 function showSocioModal(cpf) {
   const aluna = MEMBROS.find(m => m.cpf === cpf);
@@ -1140,20 +1361,18 @@ function showSocioModal(cpf) {
       const clean = String(cep).replace(/\D/g, '');
       return clean.length === 8 ? clean.replace(/(\d{5})(\d{3})/, '$1-$2') : cep;
     };
-    const endId = 'end-' + Date.now(); 
+    const endId = 'end-' + Date.now();
 
-    // Exibição formatada das horas decimais
-    const horasLiquidasAluna = (typeof aluna.horasConcluidas === 'number' && !isNaN(aluna.horasConcluidas))
-      ? aluna.horasConcluidas.toFixed(1) + 'h' 
-      : '0.0h';
+    // 💡 FORMATADO: Exibição unificada das horas decimais em vez de minutos no modal individual
+    const horasLíquidasAluna = aluna.horasConcluidas ? aluna.horasConcluidas.toFixed(1) + 'h' : '0.0h';
 
     const programDetails = [
       { label: 'E-mail', value: aluna.email },
       { label: 'Telefone (WPP)', value: aluna.wpp },
       { label: 'Medalha Atual', value: aluna.badge },
-      { label: 'Horas Concluídas', value: horasLiquidasAluna },
-      { label: 'Arrasas (AS)', value: (aluna.arrasas || 0).toLocaleString('pt-BR') },
-      { label: 'Experiência (XP)', value: (aluna.xp || 0).toLocaleString('pt-BR') },
+      { label: 'Horas Concluídas', value: horasLíquidasAluna },
+      { label: 'Arrasas (AS)', value: aluna.arrasas.toLocaleString('pt-BR') },
+      { label: 'Experiência (XP)', value: aluna.xp.toLocaleString('pt-BR') },
       { label: 'Tags', value: aluna.tags },
       { label: 'Alertas', value: aluna.alertas },
       { label: 'ID da Aluna', value: aluna.id },
@@ -1165,26 +1384,7 @@ function showSocioModal(cpf) {
 
     const socioDetails = [
       { label: 'Idade', value: aluna.idade ? `${aluna.idade} anos` : 'Não informado' },
-      { label: 'CPF', value: s.cpf },
-      { label: 'NIS', value: s.nis },
-      { label: 'Gênero', value: s.genero },
-      { label: 'Raça/Cor', value: s.raca },
-      { label: 'Orientação Sexual', value: s.orientacao },
-      { label: 'Estado Civil', value: s.estadoCivil },
-      { label: 'Filhos', value: `${s.filhos || 'Não'}${s.quantosFilhos > 0 ? ` (${s.quantosFilhos})` : ''}` },
-      { label: 'Escolaridade', value: s.escolaridade },
-      { label: 'Situação Profissional', value: s.situacaoProf },
-      { label: 'Trabalhando Hoje?', value: s.trabalhando ? 'Sim' : 'Não' },
-      { label: 'Ocupação', value: s.ocupacao },
-      { label: 'Renda Familiar', value: s.ganhos },
-      { label: 'Pessoas no Domicílio', value: s.pessoasDomicilio },
-      { label: 'Organização Financeira', value: s.orgFinanceira },
-      { label: 'Renda Extra', value: `${s.rendaExtra || 'Não'}${s.rendaExtraOque ? ` (${s.rendaExtraOque})` : ''}` },
-      { label: 'Maiores Gastos', value: s.maioresGastos },
-      { label: 'Interesse no Curso', value: s.interesse },
-      { label: 'Melhor Horário', value: s.horario },
-      { label: 'Indicação', value: s.indicacao },
-      { label: 'Motivação', value: s.motivacao },
+      { label: 'CPF', value: s.cpf }, { label: 'NIS', value: s.nis }, { label: 'Gênero', value: s.genero }, { label: 'Raça/Cor', value: s.raca }, { label: 'Orientação Sexual', value: s.orientacao }, { label: 'Estado Civil', value: s.estadoCivil }, { label: 'Filhos', value: `${s.filhos}${s.quantosFilhos > 0 ? ` (${s.quantosFilhos})` : ''}` }, { label: 'Escolaridade', value: s.escolaridade }, { label: 'Situação Profissional', value: s.situacaoProf }, { label: 'Trabalhando Hoje?', value: s.trabalhando ? 'Sim' : 'Não' }, { label: 'Ocupação', value: s.ocupacao }, { label: 'Renda Familiar', value: s.ganhos }, { label: 'Pessoas no Domicílio', value: s.pessoasDomicilio }, { label: 'Organização Financeira', value: s.orgFinanceira }, { label: 'Renda Extra', value: `${s.rendaExtra}${s.rendaExtraOque ? ` (${s.rendaExtraOque})` : ''}` }, { label: 'Maiores Gastos', value: s.maioresGastos }, { label: 'Interesse no Curso', value: s.interesse }, { label: 'Melhor Horário', value: s.horario }, { label: 'Indicação', value: s.indicacao }, { label: 'Motivação', value: s.motivacao },
     ];
 
     const renderGrid = (details) => details.map(d => `
@@ -1196,7 +1396,7 @@ function showSocioModal(cpf) {
 
     body.innerHTML = `
       <div class="modal-profile-header">
-        <img src="${aluna.imgUrl || 'https://raw.githubusercontent.com/juanjsales/PETRocinha/main/assets/pet%20(1).png'}" class="modal-profile-img" alt="Foto da aluna">
+        <img src="${aluna.imgUrl || 'https://github.com/juanjsales/PETRocinha/blob/main/pet%20(1).png?raw=true'}" class="modal-profile-img">
         <div><h3>${aluna.nome}</h3><p>${aluna.email}</p></div>
       </div>
       <h4><i class="fa-solid fa-award"></i> Perfil do Programa</h4>
@@ -1205,15 +1405,15 @@ function showSocioModal(cpf) {
       <h4><i class="fa-solid fa-users"></i> Perfil Socioeconômico</h4>
       <div class="detail-grid">${renderGrid(socioDetails)}</div>`;
 
-    // 💡 LÓGICA DE BUSCA DE ENDEREÇO EM CASCATA (DICIONÁRIO LOCAL -> VIA-CEP -> NOMINATIM)
+    // 💡 LÓGICA DE BUSCA DE ENDEREÇO EM CASCATA (DICIONÁRIO ROCINHA -> VIA-CEP -> NOMINATIM)
     const cepCompleto = aluna.cep || s.cep || s.CEP;
     const elEndereco = document.getElementById(endId);
 
     if (cepCompleto && elEndereco) {
       const cleanCep = String(cepCompleto).replace(/\D/g, '');
-      
-      // 1. Verifica se existe no mapeamento local de CEPs da comunidade (se aplicável)
-      if (typeof MAPEADOS_CEPS_ROCINHA !== 'undefined' && MAPEADOS_CEPS_ROCINHA[cleanCep]) {
+
+      // 1. Tenta o Dicionário Local da Rocinha Primeiro (Garante o nome da rua/travessa exata)
+      if (MAPEADOS_CEPS_ROCINHA[cleanCep]) {
         elEndereco.textContent = MAPEADOS_CEPS_ROCINHA[cleanCep];
       } else {
         (async () => {
@@ -1223,13 +1423,13 @@ function showSocioModal(cpf) {
               const viaCepData = await viaCepRes.json();
               if (!viaCepData.erro) {
                 const logr = viaCepData.logradouro ? `${viaCepData.logradouro}, ` : '';
-                const bairro = viaCepData.bairro ? `${viaCepData.bairro} - ` : '';
-                elEndereco.textContent = `${logr}${bairro}${viaCepData.localidade}/${viaCepData.uf}`;
+                const bairro = viaCepData.bairro || 'Rocinha';
+                elEndereco.textContent = `${logr}${bairro} - ${viaCepData.localidade}/${viaCepData.uf}`;
                 return;
               }
             }
-            
-            // Fallback via Nominatim
+
+            // Fallback para Nominatim
             const nominatimUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(cepCompleto + ', Rio de Janeiro, Brasil')}&format=json&limit=1&addressdetails=1`;
             const nominatimRes = await fetch(nominatimUrl);
             const nominatimData = await nominatimRes.json();
@@ -1252,65 +1452,52 @@ function showSocioModal(cpf) {
 // ──💡 ALGORITMO CORE DE CONVERSÃO MATEMÁTICA (SINTONIA FINA) ──────────────────
 function mergeDataSources(socioMap) {
   MEMBROS.forEach(membro => {
-    // Associação por CPF normalizado
-    const cleanCpf = String(membro.cpf || '').replace(/\D/g, '');
-    const dadosSocio = socioMap.get(membro.cpf) || socioMap.get(cleanCpf);
+    const dadosSocio = socioMap.get(membro.cpf);
     if (dadosSocio) membro.dadosSocio = dadosSocio;
 
-    // Cálculo exato da idade
     if (membro.nascimento) {
       const birthDate = new Date(membro.nascimento);
-      if (!isNaN(birthDate.getTime())) {
-        const today = new Date();
-        let age = today.getFullYear() - birthDate.getFullYear();
-        const m = today.getMonth() - birthDate.getMonth();
-        if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) age--;
-        membro.idade = age;
-      }
+      const today = new Date();
+      let age = today.getFullYear() - birthDate.getFullYear();
+      const m = today.getMonth() - birthDate.getMonth();
+      if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) age--;
+      membro.idade = age;
     }
   });
 
-  // Mapeia configurações de cursos e cargas horárias (tratando strings/números)
+  // 🎯 O MAPA AGORA ARMAZENA CARGA HORÁRIA EM MINUTOS DIRETAMENTE DO SHEETS
+  // 💡 CORREÇÃO: A variável configMap não estava sendo declarada, causando falha no cálculo de horas.
   const configMap = new Map(CONFIG.map(item => [
-    String(item.Codigo || '').trim(), 
-    { 
-      minutos: Number(item.Horas || item.Minutos) || 0, 
-      fase: String(item['Fase pedagogica'] || '').trim() 
-    }
+    item.Codigo,
+    { minutos: Number(item.Horas) || 0, fase: item['Fase pedagogica'] }
   ]));
 
-  // Agrupa os logs de conclusão por e-mail (com tratamento insensitive a maiúsculas)
   const logPorAluna = LOG.reduce((acc, logEntry) => {
-    const email = String(logEntry.Email || logEntry.email || '').toLowerCase().trim();
-    const codigo = String(logEntry.codigo_evento || logEntry.codigo || logEntry.Codigo || '').trim();
-
-    if (email && codigo) {
+    const email = logEntry.Email;
+    if (email) {
       if (!acc[email]) acc[email] = [];
-      acc[email].push(codigo);
+      acc[email].push(logEntry.codigo_evento); // Armazena os códigos dos eventos/atividades concluídos
     }
     return acc;
   }, {});
 
-  // Processa horas concluídas e formandos por aluna
   MEMBROS.forEach(membro => {
-    const emailMembro = String(membro.email || '').toLowerCase().trim();
-    const alunaLogs = [...new Set(logPorAluna[emailMembro] || [])]; // Elimina registos duplicados
+    const alunaLogs = [...new Set(logPorAluna[membro.email] || [])]; // Remove códigos duplicados
     const minutosPorFase = new Map();
-    
+
+    // 🧠 SOMA DOS MINUTOS ACUMULADOS E AGRUPADOS POR FASE:
     const acumuladoMinutos = alunaLogs.reduce((totalMinutos, codigo) => {
       const configItem = configMap.get(codigo);
       if (configItem) {
-        if (configItem.fase) {
-          minutosPorFase.set(configItem.fase, (minutosPorFase.get(configItem.fase) || 0) + configItem.minutos);
-        }
+        if (configItem.fase) minutosPorFase.set(configItem.fase, (minutosPorFase.get(configItem.fase) || 0) + configItem.minutos);
         return totalMinutos + configItem.minutos;
       }
       return totalMinutos;
     }, 0);
-    
-    // Converte os minutos acumulados em horas decimais
-    membro.horasConcluidas = acumuladoMinutos / 60; 
-    membro.minutosPorFase = minutosPorFase;
+
+    // 🎯 TRANSFORMAÇÃO MATEMÁTICA: Minutos convertidos explicitamente para Horas Decimais Líquidas
+    membro.horasConcluidas = acumuladoMinutos / 60;
+    membro.minutosPorFase = minutosPorFase; // Armazena o mapa de minutos por fase no objeto da aluna
     membro.formada = alunaLogs.includes('course_completed');
   });
 }
@@ -1328,7 +1515,7 @@ function tentarMergeEProcessar() {
   }
 
   const socioMap = new Map(SOCIO.map(s => [s.cpf, s]));
-  mergeDataSources(socioMap); 
+  mergeDataSources(socioMap);
 
   let totalAlunas = MEMBROS.length, totalAS = 0, totalXP = 0, socioOk = 0;
   MEMBROS.forEach(m => {
@@ -1359,7 +1546,7 @@ function updateDashboardUI(metrics) {
   const totalMinutosCurso = CONFIG
     // CORREÇÃO: Soma as horas de TODAS as atividades, não apenas 'Curso'.
     .reduce((sum, item) => sum + (Number(item.Horas) || 0), 0);
-  
+
   const totalHorasLíquidasDisplay = (totalMinutosCurso / 60);
   document.getElementById('m-horas-curso').textContent = `${totalHorasLíquidasDisplay.toFixed(0)}h`;
 
@@ -1402,7 +1589,7 @@ function submitPinLogin() {
   }
   lastAttemptedPin = pin;
   if (errorMsg) errorMsg.style.display = 'none';
-  
+
   const btn = document.querySelector('#login-overlay .btn-primary');
   let originalText = "";
   if (btn) {
@@ -1410,12 +1597,12 @@ function submitPinLogin() {
     btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Entrando...';
     btn.disabled = true;
   }
-  
+
   document.querySelectorAll('.jsonp-script').forEach(el => el.remove());
   const s = document.createElement('script');
   s.src = `${API_BASE}?callback=processarTudo&endpoint=all&pin=${encodeURIComponent(pin)}`;
   s.className = 'jsonp-script';
-  s.onerror = function() {
+  s.onerror = function () {
     if (btn) {
       btn.innerHTML = originalText || '<i class="fa-solid fa-unlock-keyhole"></i> Entrar no Painel';
       btn.disabled = false;
@@ -1433,13 +1620,13 @@ function processarTudo(dados) {
         if (overlay) overlay.style.display = 'flex';
         document.getElementById('loading-overlay').style.display = 'none';
         setReloadButtonState(false);
-        
+
         if (lastAttemptedPin) {
           const errorMsg = document.getElementById('login-error-msg');
           if (errorMsg) errorMsg.style.display = 'block';
           lastAttemptedPin = "";
         }
-        
+
         const btn = document.querySelector('#login-overlay .btn-primary');
         if (btn) {
           btn.innerHTML = '<i class="fa-solid fa-unlock-keyhole"></i> Entrar no Painel';
@@ -1447,10 +1634,10 @@ function processarTudo(dados) {
         }
         return;
       }
-      
+
       document.getElementById('tbody-alunas').innerHTML = `<tr><td colspan="6"><div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i>Erro: ${dados?.erro || 'Desconhecido'}</div></td></tr>`;
       document.getElementById('loading-overlay').style.display = 'none';
-      setReloadButtonState(false); 
+      setReloadButtonState(false);
       return;
     }
 
@@ -1463,7 +1650,7 @@ function processarTudo(dados) {
       }
       lastAttemptedPin = "";
     }
-    
+
     // Oculta tela de bloqueio
     const overlay = document.getElementById('login-overlay');
     if (overlay) overlay.style.display = 'none';
@@ -1477,14 +1664,14 @@ function processarTudo(dados) {
     } catch (e) {
       console.warn("localStorage bloqueado no iframe, cache não gravado: ", e);
     }
-    
+
     MEMBROS = dados.membros || [];
-    SOCIO   = dados.socio   || [];
-    CONFIG  = dados.config  || [];
-    LOG     = dados.log     || [];
+    SOCIO = dados.socio || [];
+    CONFIG = dados.config || [];
+    LOG = dados.log || [];
     PRESENCAS = dados.presencas || []; // Atribui presencas
     agruparPresencasEmEventos();
-    
+
     tentarMergeEProcessar();
   } catch (erro) {
     document.getElementById('loading-overlay').style.display = 'none';
@@ -1510,51 +1697,200 @@ function renderAllCharts() {
 }
 
 function fetchData() {
-  const urlParams = new URLSearchParams(window.location.search);
-  const urlEmail = urlParams.get('email') || "";
-  
-  let savedPin = "";
-  try {
-    savedPin = sessionStorage.getItem('adminPin') || "";
-  } catch (e) {
-    console.warn("sessionStorage indisponível:", e);
-  }
+  // ================================================================
+  // CARREGAMENTO PÚBLICO OTIMIZADO PARA MOBILE
+  // ================================================================
+  // Não usa e-mail nem PIN.
+  // 1) core: membros + socio + config
+  // 2) log: carregado separadamente
+  // 3) presenças: carregadas sob demanda pela área de eventos
+  // ================================================================
 
-  // Tenta ler o cache inteligente
+  const loading = document.getElementById('loading-overlay');
+  if (loading) loading.style.display = 'flex';
+  setReloadButtonState(true);
+
+  let cacheUsado = false;
+
+  // Cache público: não depende de e-mail ou PIN.
   try {
     const cachedData = localStorage.getItem('dashboardCache');
     if (cachedData) {
-      const parsedData = JSON.parse(cachedData);
-      // Só exibe cache se as credenciais originais baterem (ou se tivermos PIN de sessão ativo)
-      if (urlEmail || savedPin) {
-        processarTudo(parsedData.data);
-        console.log('Dados carregados do cache. Verificando atualizações em segundo plano...');
-        document.getElementById('loading-overlay').style.display = 'none';
+      const parsed = JSON.parse(cachedData);
+      if (parsed && parsed.data && parsed.data.membros) {
+        const d = parsed.data;
+        MEMBROS = d.membros || [];
+        SOCIO = d.socio || [];
+        CONFIG = d.config || [];
+        LOG = d.log || [];
+        PRESENCAS = d.presencas || [];
+        agruparPresencasEmEventos();
+        cacheUsado = MEMBROS.length > 0;
+
+        if (cacheUsado) {
+          console.log('[MOBILE] Dashboard exibido a partir do cache público.');
+          tentarMergeEProcessar();
+          if (loading) loading.style.display = 'none';
+        }
       }
     }
   } catch (e) {
-    console.error("Erro ao ler cache, buscando dados frescos.", e);
+    console.warn('[MOBILE] Cache indisponível:', e);
   }
 
+  // Limpa JSONP antigo.
   document.querySelectorAll('.jsonp-script').forEach(el => el.remove());
-  const s1 = document.createElement('script');
-  
-  let apiUrl = `${API_BASE}?callback=processarTudo&endpoint=all`;
-  if (urlEmail) {
-    apiUrl += `&email=${encodeURIComponent(urlEmail.toLowerCase().trim())}`;
-  }
-  if (savedPin) {
-    apiUrl += `&pin=${encodeURIComponent(savedPin)}`;
-  }
-  
-  s1.src = apiUrl;
-  s1.className = 'jsonp-script';
-  s1.onerror = function() {
-    document.getElementById('loading-overlay').style.display = 'none';
-    setReloadButtonState(false);
-    alert("Erro de conexão com o banco de dados.");
+
+  // Solicita apenas o pacote essencial.
+  carregarEndpointPublico_('core', function (core) {
+    if (!core || core.erro) {
+      console.error('[MOBILE] Falha no endpoint core:', core);
+      // Fallback somente se o core realmente falhar.
+      carregarEndpointPublico_('all', function (all) {
+        if (!all || all.erro) {
+          finalizarErroPublico_(all && all.erro ? all.erro : 'Não foi possível acessar o servidor.');
+          return;
+        }
+        processarDadosPublicos_(all, true);
+      }, function (err) {
+        finalizarErroPublico_(err && err.message ? err.message : 'Falha de comunicação com o servidor.');
+      });
+      return;
+    }
+
+    // Core chegou. Carrega o LOG separadamente porque ele é necessário
+    // para calcular horas/conclusão das alunas.
+    carregarEndpointPublico_('log', function (log) {
+      const dados = {
+        membros: core.membros || [],
+        socio: core.socio || [],
+        config: core.config || [],
+        log: Array.isArray(log) ? log : [],
+        // Presenças não entram no carregamento inicial.
+        presencas: []
+      };
+
+      processarDadosPublicos_(dados, false);
+    }, function (err) {
+      // Mesmo sem LOG, o dashboard básico pode abrir.
+      console.warn('[MOBILE] LOG não carregado:', err);
+      processarDadosPublicos_({
+        membros: core.membros || [],
+        socio: core.socio || [],
+        config: core.config || [],
+        log: [],
+        presencas: []
+      }, false);
+    });
+  }, function (err) {
+    finalizarErroPublico_(err && err.message ? err.message : 'Falha de comunicação com o servidor.');
+  });
+}
+
+function carregarEndpointPublico_(endpoint, onSuccess, onError) {
+  const callbackName = '__public_' + endpoint + '_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+  const script = document.createElement('script');
+  let finished = false;
+
+  const cleanup = () => {
+    try { delete window[callbackName]; } catch (e) { }
+    if (script.parentNode) script.parentNode.removeChild(script);
   };
-  document.body.appendChild(s1);
+
+  const finishError = (message) => {
+    if (finished) return;
+    finished = true;
+    clearTimeout(timeoutId);
+    cleanup();
+    if (onError) onError(new Error(message));
+  };
+
+  const timeoutId = setTimeout(() => {
+    finishError('Tempo limite ao carregar endpoint "' + endpoint + '".');
+  }, 30000);
+
+  window[callbackName] = function (dados) {
+    if (finished) return;
+    finished = true;
+    clearTimeout(timeoutId);
+    cleanup();
+
+    if (dados && dados.erro) {
+      if (onError) onError(new Error(String(dados.erro)));
+      return;
+    }
+
+    if (onSuccess) onSuccess(dados);
+  };
+
+  script.className = 'jsonp-script';
+  script.async = true;
+  script.src = `${API_BASE}?callback=${encodeURIComponent(callbackName)}&endpoint=${encodeURIComponent(endpoint)}&_=${Date.now()}`;
+
+  script.onerror = function () {
+    finishError('Falha ao carregar endpoint "' + endpoint + '".');
+  };
+
+  document.body.appendChild(script);
+}
+
+function processarDadosPublicos_(dados, fallbackAll) {
+  try {
+    MEMBROS = Array.isArray(dados.membros) ? dados.membros : [];
+    SOCIO = Array.isArray(dados.socio) ? dados.socio : [];
+    CONFIG = Array.isArray(dados.config) ? dados.config : [];
+    LOG = Array.isArray(dados.log) ? dados.log : [];
+    PRESENCAS = Array.isArray(dados.presencas) ? dados.presencas : [];
+
+    agruparPresencasEmEventos();
+
+    // Cache público completo somente com os dados já disponíveis.
+    try {
+      localStorage.setItem('dashboardCache', JSON.stringify({
+        timestamp: Date.now(),
+        data: {
+          membros: MEMBROS,
+          socio: SOCIO,
+          config: CONFIG,
+          log: LOG,
+          presencas: PRESENCAS
+        }
+      }));
+    } catch (e) {
+      console.warn('[MOBILE] Não foi possível salvar cache:', e);
+    }
+
+    const overlay = document.getElementById('login-overlay');
+    if (overlay) overlay.style.display = 'none';
+
+    tentarMergeEProcessar();
+
+    console.log('[MOBILE] Dados carregados:', {
+      membros: MEMBROS.length,
+      socio: SOCIO.length,
+      config: CONFIG.length,
+      log: LOG.length
+    });
+  } catch (erro) {
+    console.error('[MOBILE] Erro processando dados:', erro);
+    finalizarErroPublico_('Os dados chegaram, mas o painel não conseguiu processá-los.');
+  }
+}
+
+function finalizarErroPublico_(mensagem) {
+  const loading = document.getElementById('loading-overlay');
+  if (loading) loading.style.display = 'none';
+  setReloadButtonState(false);
+
+  console.error('[MOBILE] ERRO DE CARREGAMENTO:', mensagem);
+
+  const tbody = document.getElementById('tbody-alunas');
+  if (tbody) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      Não foi possível carregar os dados. ${String(mensagem || '')}
+    </div></td></tr>`;
+  }
 }
 
 function clearUIForLoading() {
@@ -1572,7 +1908,7 @@ function setReloadButtonState(isLoading) {
       btn.disabled = true;
       if (!btn.dataset.originalText) btn.dataset.originalText = btn.innerHTML;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Pensando...';
-      btn.classList.add('btn-loading'); 
+      btn.classList.add('btn-loading');
     } else {
       btn.disabled = false;
       if (btn.dataset.originalText) btn.innerHTML = btn.dataset.originalText;
@@ -1596,12 +1932,12 @@ function renderMuralAndNps() {
   // 1. Calcula as médias globais de satisfação
   const ratings = PRESENCAS.filter(p => p['Classificação']);
   const totalFeedbacks = ratings.length;
-  
+
   const mediaGeral = totalFeedbacks ? (ratings.reduce((acc, p) => acc + Number(p['Classificação']), 0) / totalFeedbacks) : 0;
-  
+
   const conteudos = PRESENCAS.map(p => Number(p.Conteudo)).filter(n => !isNaN(n) && n > 0);
   const mediaConteudo = conteudos.length ? (conteudos.reduce((a, b) => a + b, 0) / conteudos.length) : 0;
-  
+
   const estruturas = PRESENCAS.map(p => Number(p.Estrutura)).filter(n => !isNaN(n) && n > 0);
   const mediaEstrutura = estruturas.length ? (estruturas.reduce((a, b) => a + b, 0) / estruturas.length) : 0;
 
@@ -1654,7 +1990,7 @@ function renderMuralAndNps() {
   PRESENCAS.forEach(p => {
     const evento = p.Evento || 'Evento sem Nome';
     if (!presencasPorEvento[evento]) presencasPorEvento[evento] = { geral: [], conteudo: [], estrutura: [] };
-    
+
     if (p['Classificação']) presencasPorEvento[evento].geral.push(Number(p['Classificação']));
     if (p.Conteudo) presencasPorEvento[evento].conteudo.push(Number(p.Conteudo));
     if (p.Estrutura) presencasPorEvento[evento].estrutura.push(Number(p.Estrutura));
@@ -1667,7 +2003,7 @@ function renderMuralAndNps() {
 
   labels.forEach(evt => {
     const data = presencasPorEvento[evt];
-    
+
     const avgGeral = data.geral.length ? (data.geral.reduce((a, b) => a + b, 0) / data.geral.length) : 0;
     const avgConteudo = data.conteudo.length ? (data.conteudo.reduce((a, b) => a + b, 0) / data.conteudo.length) : 0;
     const avgEstrutura = data.estrutura.length ? (data.estrutura.reduce((a, b) => a + b, 0) / data.estrutura.length) : 0;
@@ -1691,13 +2027,13 @@ function toggleDarkMode() {
   const body = document.body;
   body.classList.toggle('dark-mode');
   const isDark = body.classList.contains('dark-mode');
-  
+
   try {
     localStorage.setItem('darkMode', isDark ? 'true' : 'false');
   } catch (e) {
     console.warn("localStorage bloqueado no iframe, não salvando preferência de tema.");
   }
-  
+
   const btn = document.getElementById('dark-mode-btn');
   if (btn) {
     if (isDark) {
@@ -1712,12 +2048,12 @@ function toggleDarkMode() {
 }
 
 function initApp() {
-  document.getElementById('socio-modal').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
-  document.getElementById('pdf-options-modal').addEventListener('click', function(e) { if (e.target === this) closePdfOptionsModal(); });
-  
+  document.getElementById('socio-modal').addEventListener('click', function (e) { if (e.target === this) closeModal(); });
+  document.getElementById('pdf-options-modal').addEventListener('click', function (e) { if (e.target === this) closePdfOptionsModal(); });
+
   const attendanceModal = document.getElementById('attendance-modal');
   if (attendanceModal) {
-    attendanceModal.addEventListener('click', function(e) { if (e.target === this && typeof closeAttendanceModal === 'function') closeAttendanceModal(); });
+    attendanceModal.addEventListener('click', function (e) { if (e.target === this && typeof closeAttendanceModal === 'function') closeAttendanceModal(); });
   }
 
   // Se estiver rodando dentro de um iframe (ex: Circle.so), minimiza a barra lateral por padrão
@@ -1728,7 +2064,7 @@ function initApp() {
     if (window.innerWidth <= 860) document.querySelector('.sidebar').classList.remove('expanded');
   }
 
-  document.addEventListener('click', function(event) {
+  document.addEventListener('click', function (event) {
     const sidebar = document.querySelector('.sidebar');
     if (sidebar.classList.contains('expanded') && !sidebar.contains(event.target) && !event.target.closest('.menu-toggle')) {
       sidebar.classList.remove('expanded');
@@ -1742,14 +2078,14 @@ function initApp() {
   } catch (e) {
     console.warn("localStorage bloqueado no iframe.");
   }
-  
+
   if (isDarkMode) {
     document.body.classList.add('dark-mode');
     const btn = document.getElementById('dark-mode-btn');
     if (btn) btn.innerHTML = '<i class="fa-solid fa-sun"></i> <span>Modo Claro</span>';
   }
 
-  fetchData(); 
+  fetchData();
 }
 
 async function saveConfigChanges() {
@@ -1774,11 +2110,11 @@ async function saveConfigChanges() {
     let pin = "";
     try {
       pin = sessionStorage.getItem('adminPin') || "";
-    } catch (e) {}
+    } catch (e) { }
 
     await fetch(API_BASE, {
       method: 'POST',
-      headers: { 'Content-Type': 'text/plain' }, 
+      headers: { 'Content-Type': 'text/plain' },
       body: JSON.stringify({ endpoint: 'config', data: newConfigData, email: email, pin: pin })
     });
     alert('Alterações salvas com sucesso!');
@@ -1817,7 +2153,7 @@ function calcularCapilaridadeGeografica() {
   });
 
   const totalMembros = MEMBROS.length;
-  
+
   const elCount = document.getElementById('geo-mapeadas-count');
   if (elCount) elCount.textContent = `${totalComCep} / ${totalMembros}`;
 
@@ -1839,16 +2175,16 @@ function calcularSimulacaoSroi() {
   const elInvest = document.getElementById('sim-investimento');
   const elTaxa = document.getElementById('sim-taxa-emprego');
   const elRenda = document.getElementById('sim-renda-media');
-  
+
   if (!elInvest || !elTaxa || !elRenda) return;
-  
+
   const investimento = parseFloat(elInvest.value) || 0;
   const taxaEmprego = (parseFloat(elTaxa.value) || 0) / 100;
   const rendaMedia = parseFloat(elRenda.value) || 0;
 
   // Filtra as alunas sem vínculo empregatício que serão beneficiadas pela recolocação
-  const alunasSemVinculo = SOCIO.filter(s => !s.trabalhando).length || 1; 
-  
+  const alunasSemVinculo = SOCIO.filter(s => !s.trabalhando).length || 1;
+
   // Retorno financeiro anual estimado: Número de alunas sem vínculo x taxa de sucesso x renda média obtida x 12 meses
   const alunasEmpregadasSimuladas = alunasSemVinculo * taxaEmprego;
   const retornoAnual = alunasEmpregadasSimuladas * rendaMedia * 12;
@@ -1875,7 +2211,9 @@ function setupSponsorMarquee() {
   logosContainer.querySelectorAll('img').forEach(logo => { logosContainer.appendChild(logo.cloneNode(true)); });
 }
 
-window.addEventListener('load', () => { initApp(); setupSponsorMarquee(); });
+window.addEventListener('load', () => { initApp(); setupSponsorMarquee(); const lo = document.getElementById('login-overlay'); if (lo) lo.style.display = 'none'; });
+
+window.getGlobals = () => ({ MEMBROS, SOCIO, CONFIG, LOG });
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
