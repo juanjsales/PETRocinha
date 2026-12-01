@@ -1,4 +1,24 @@
-# 🐾 Profissão Pet Rocinha
+<div align="center">
+
+<img src="assets/ProfissaoPet.webp" alt="Selo Profissão Pet: Aprender e Cuidar, 3ª edição 2026" width="220">
+
+# Profissão Pet Rocinha
+
+**Cuidar é o novo futuro.** 🐾
+
+Capacitação profissional e geração de renda para mulheres da Rocinha no mercado pet.
+
+![3ª edição](https://img.shields.io/badge/edi%C3%A7%C3%A3o-3%C2%AA%20%C2%B7%202026-1A1B4B)
+![Instituto Impacto Criativo](https://img.shields.io/badge/Instituto-Impacto%20Criativo-F8A5C2)
+![FAPERJ](https://img.shields.io/badge/apoio-FAPERJ-E8B931)
+![Apps Script](https://img.shields.io/badge/backend-Google%20Apps%20Script-4285F4?logo=google&logoColor=white)
+![Vercel](https://img.shields.io/badge/deploy-Vercel-000000?logo=vercel&logoColor=white)
+
+[Sobre](#sobre-o-projeto) · [Jornada](#como-funciona-a-jornada) · [Impacto](#impacto-e-ods) · [Módulos](#módulos) · [Arquitetura](#arquitetura) · [Rodar localmente](#como-rodar-localmente)
+
+</div>
+
+---
 
 Plataforma web do projeto **Profissão Pet Rocinha 2026**, que capacita alunas da Rocinha para trabalhar no mercado pet (dog walker, pet sitter e afins). O sistema reúne o painel gamificado das alunas, um painel de gestão de impacto para a equipe, o mapeamento socioeconômico das participantes, uma loja de recompensas e um widget integrado à comunidade no Circle.so.
 
@@ -27,6 +47,17 @@ A jornada de formação dura **3 meses** e é gamificada:
 - Badges, ranking e a **Profissão Pet Store** incentivam a participação contínua.
 - As alunas que se destacam ficam com **recomendação preferencial para vagas**.
 - A comunidade das alunas fica na plataforma **Aprender e Cuidar** (Circle.so).
+
+<div align="center">
+
+<img src="assets/Aprendiz.webp" alt="Badge Aprendiz Curiosa" width="150">
+<img src="assets/Fera.webp" alt="Badge Fera da Técnica" width="150">
+<img src="assets/Prof.webp" alt="Badge Profissional que Arrasas" width="150">
+<img src="assets/Embaixadora.webp" alt="Badge Embaixadora Pet Rocinha" width="150">
+
+<sub>Alguns dos badges conquistados ao longo da jornada</sub>
+
+</div>
 
 ### Impacto e ODS
 
@@ -135,3 +166,11 @@ O projeto é publicado na Vercel. O `vercel.json` define um `Content-Security-Po
 ├── build.js                           # Compilador do widget
 └── vercel.json                        # Headers de segurança
 ```
+
+---
+
+<div align="center">
+
+Feito com 💜 para a Rocinha · **Instituto Impacto Criativo** · FAPERJ 2026
+
+</div>
