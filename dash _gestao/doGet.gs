@@ -5,7 +5,8 @@
  */
 
 const CONFIG = {
-  SS_ID: "1e2MfXxnGHnkifeh-uJiRrSYuI8rxbp-GCdWvNpj-lgI",
+  // ID da planilha: definido em Configurações do projeto > Propriedades do script (SS_ID)
+  get SS_ID() { return PropertiesService.getScriptProperties().getProperty("SS_ID"); },
 
   MEMBROS: {
     ABA:     "community_members",
@@ -254,30 +255,21 @@ function isAuthorized_(email, pin) {
     if (!sheet) return false;
     const data = sheet.getDataRange().getValues();
     
-    let adminEmails = ["profissaopet@j3lab.com.br"]; // Fallback padrão
-    let adminPin = "123456"; // Fallback padrão
+    // Sem fallback: se ADMIN_PIN não estiver configurado na aba Config, ninguém entra
+    let adminPin = "";
     
     for (let i = 1; i < data.length; i++) {
       const cod = String(data[i][CONFIG.CONFIG.CODIGO]).trim();
       const val = String(data[i][CONFIG.CONFIG.VALOR]).trim();
-      if (cod === "ADMIN_EMAILS" && val) {
-        adminEmails = val.toLowerCase().split(",").map(e => e.trim());
-      } else if (cod === "ADMIN_PIN" && val) {
+      if (cod === "ADMIN_PIN" && val) {
         adminPin = val;
       }
     }
 
-    if (email) {
-      const cleanEmail = email.toLowerCase().trim();
-      if (adminEmails.indexOf(cleanEmail) !== -1) {
-        return true;
-      }
-    }
-
-    if (pin) {
-      if (String(pin).trim() === adminPin) {
-        return true;
-      }
+    // O e-mail vem da URL e pode ser forjado por qualquer pessoa,
+    // por isso não serve como prova de identidade: o PIN é obrigatório.
+    if (adminPin && pin && String(pin).trim() === adminPin) {
+      return true;
     }
   } catch (err) {
     // Em caso de erro ao abrir planilha na verificação, falha por segurança

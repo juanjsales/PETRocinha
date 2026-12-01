@@ -3,8 +3,8 @@ const path = require('path');
 
 // Caminhos dos arquivos modulares dentro da pasta widget
 const cssPath = path.join(__dirname, 'widget', 'styles.css');
-const formJsPath = path.join(__dirname, 'widget', 'caramelo-form.js');
-const ecosystemJsPath = path.join(__dirname, 'widget', 'main-ecosystem.js');
+const formJsPath = path.join(__dirname, 'widget', 'caramelo-form1.js');
+const ecosystemJsPath = path.join(__dirname, 'widget', 'main-ecosystem1.js');
 const outputPath = path.join(__dirname, 'widget', 'dist-circle-snippet.html');
 
 try {

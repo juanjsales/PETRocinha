@@ -3,10 +3,10 @@
  * Backend Unificado com ID de Planilha e Classes de Serviço
  */
 
-// 1. CONFIGURAÇÕES GLOBAIS (O ID DA SUA PLANILHA ESTÁ AQUI)
+// 1. CONFIGURAÇÕES GLOBAIS
 const CONFIG = {
-  SS_ID: "1e2MfXxnGHnkifeh-uJiRrSYuI8rxbp-GCdWvNpj-lgI", // <-- O ID que você me passou
-  SECURITY_TOKEN: "PET_ROCINHA_2026_SECRET",
+  // ID da planilha: definido em Configurações do projeto > Propriedades do script (SS_ID)
+  get SS_ID() { return PropertiesService.getScriptProperties().getProperty("SS_ID"); },
   COLUNAS_MEMBROS: {
     NOME: 1,      // B
     EMAIL: 2,     // C
@@ -63,7 +63,7 @@ function doGet(e) {
     if (!alunaRel) {
       debugLog.encontrado = false;
       Logger.log("doGet: Aluna não encontrada para os parâmetros: " + JSON.stringify(params)); 
-      return Utils.responderCustom({ encontrado: false, erro: "Não encontrada.", debug: debugLog }, callback);
+      return Utils.responderCustom({ encontrado: false, erro: "Não encontrada." }, callback);
     }
 
     const perfil = alunaRel.dados;
@@ -76,9 +76,11 @@ function doGet(e) {
       
       if (action === "logAcertoQuiz") {
         if (!service.verificarQuizHoje(perfil.cpf)) {
+          // Pontuação definida no servidor: nunca confiar em valor vindo do cliente
+          const pontosQuiz = params.status === "acerto" ? 1 : 0;
           const descLog = params.status === "acerto" ? "Acertou quiz: " + (params.pergunta || "") : "Errou quiz: " + (params.pergunta || "");
-          db.appendLog([new Date(), "", perfil.nome, "quiz_diario", "Quiz Diário", "", perfil.cpf, perfil.email, params.pontos || 0, descLog]);
-          perfil.arrasas += Number(params.pontos || 0);
+          db.appendLog([new Date(), "", perfil.nome, "quiz_diario", "Quiz Diário", "", perfil.cpf, perfil.email, pontosQuiz, descLog]);
+          perfil.arrasas += pontosQuiz;
           dadosAlterados = true;
         }
       } else if (action === "updateNotif") {
@@ -123,20 +125,15 @@ function doGet(e) {
       historico: historico,
       ranking: ranking,
       recompensas: db.getConfigs("RECOMPENSA"),
-      proximoEvento: db.getSingleConfig("PROXIMO_EVENTO"),
-      debug: { 
-        ...debugLog, 
-        tempoTotal: (tFim - startTime) + "ms",
-        tempoHistorico: (tRank - tLog) + "ms",
-        tempoRanking: (tFim - tRank) + "ms"
-      }
+      proximoEvento: db.getSingleConfig("PROXIMO_EVENTO")
     };
 
     return Utils.responderCustom(dashboardData, callback);
 
   } catch (error) {
     debugLog.erroCatch = error.toString();
-    return Utils.responderCustom({ encontrado: false, erro: error.toString(), debug: debugLog }, e.parameter.callback);
+    console.error("doGet erro: " + error.toString());
+    return Utils.responderCustom({ encontrado: false, erro: "Erro interno." }, e.parameter.callback);
   }
 }
 
