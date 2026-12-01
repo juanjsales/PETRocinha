@@ -49,7 +49,7 @@ O painel também calcula o **retorno social sobre o investimento (sROI)** segund
 | **Painel de Impacto (gestão)** | `dash _gestao/` | Dashboard protegido por PIN com indicadores gerais, socioeconômicos e de impacto, mapa de calor das alunas (Leaflet), gestão de eventos e lista de presença, e exportação em PDF |
 | **Mapeamento** | `mapeamento/` | Formulário de mapeamento socioeconômico das alunas |
 | **Profissão Pet Store** | `pet_store/` | Loja de recompensas, com acesso restrito a alunas cadastradas |
-| **Widget Circle.so** | `widget/`, `widget-pet1.js`, `widget-pet.css` | Formulário do Caramelo e motor do ecossistema, compilados num único snippet para colar na comunidade |
+| **Widget Circle.so** | `widget/` | Formulário do Caramelo e motor do ecossistema, compilados num único snippet para colar na comunidade |
 
 ## Arquitetura
 
